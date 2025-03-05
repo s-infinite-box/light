@@ -88,7 +88,6 @@ pub fn decrypt_data(encrypted: &str) -> Result<String, Box<dyn Error>> {
 
     // Separate nonce and ciphertext
     let (nonce, ciphertext) = data.split_at(NONCE_LENGTH);
-
     // Decrypt data
     let plaintext = cipher
         .decrypt(nonce.into(), ciphertext)

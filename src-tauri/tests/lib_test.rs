@@ -12,7 +12,7 @@ fn get_encryption_key() {
 // 测试
 #[test]
 fn test() {
-    let data = "d9nL7iuLnzEzXtTWdhE_";
+    let data = "Asc22561@qsc";
     let encrypted = encrypt::encrypt_data(data);
     assert!(encrypted.is_ok());
     let encrypted = encrypted.unwrap();
@@ -38,7 +38,7 @@ fn encrypt_data() {
 // 测试解密
 #[test]
 fn decrypt_data() {
-    let encrypted = "G8u+KZ1M8Kjym8hDDGSl5+qUPXxjBRXHkC7VosX6/pFRp1p2sU1hJXBkHAbpIrFyDMrwJrh+4xqajYX2z+VKig==";
+    let encrypted = "HXyODRDn9VdAtUXj+9Sd571n1FVcp+fkx10+0f4zESIfBYDPna2ZEA==";
     println!("Encrypted data: {:?}", encrypted);
     let decrypted = encrypt::decrypt_data(&encrypted);
     assert!(decrypted.is_ok());

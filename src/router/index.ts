@@ -109,7 +109,7 @@ router.beforeEach((to: ToRouteType, _from, next) => {
   // const userInfo = storageLocal().getItem<DataInfo<number>>(userKey);
   // 直接赋予超管用户，跳过登陆逻辑
   const userInfo = {
-    avatar: "https://avatars.githubusercontent.com/u/44761321",
+    avatar: "",
     username: "mh.song",
     nickname: "宋明河",
     roles: ["admin"],
