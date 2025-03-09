@@ -12,7 +12,7 @@ fn get_encryption_key() {
 // 测试
 #[test]
 fn test() {
-    let data = "Asc22561@qsc";
+    let data = "uDIS4xAJ1y9cwjcM";
     let encrypted = encrypt::encrypt_data(data);
     assert!(encrypted.is_ok());
     let encrypted = encrypted.unwrap();

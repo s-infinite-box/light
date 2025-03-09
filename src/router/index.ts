@@ -14,6 +14,7 @@ import {
   getHistoryMode,
   findRouteByPath,
   handleAliveRoute,
+  handleAsyncRoutes,
   formatTwoStageRoutes,
   formatFlatteningRoutes
 } from "./utils";
@@ -34,6 +35,18 @@ const modules: Record<string, any> = import.meta.glob(
     eager: true
   }
 );
+
+const addModules: Record<string, any> = import.meta.glob(
+  ["./addModules/**/*.ts"],
+  {
+    eager: true
+  }
+);
+const addRoutes = [];
+Object.keys(addModules).forEach(key => {
+  let module = addModules[key].default;
+  addRoutes.push(module);
+});
 
 /** 原始静态路由（未做任何处理） */
 // const routes = [];
@@ -118,6 +131,7 @@ router.beforeEach((to: ToRouteType, _from, next) => {
     refreshToken: "eyJhbGciOiJIUzUxMiJ9.adminRefresh",
     expires: "2100/10/30 00:00:00"
   };
+  handleAsyncRoutes(addRoutes)
   NProgress.start();
   const externalLink = isUrl(to?.name as string);
   if (!externalLink) {

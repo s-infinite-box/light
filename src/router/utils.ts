@@ -5,9 +5,9 @@ import {
   createWebHistory,
   createWebHashHistory
 } from "vue-router";
-import { router } from "./index";
-import { isProxy, toRaw } from "vue";
-import { useTimeoutFn } from "@vueuse/core";
+import {router} from "./index";
+import {isProxy, toRaw} from "vue";
+import {useTimeoutFn} from "@vueuse/core";
 import {
   isString,
   cloneDeep,
@@ -16,24 +16,25 @@ import {
   storageLocal,
   isIncludeAllChildren
 } from "@pureadmin/utils";
-import { getConfig } from "@/config";
-import { buildHierarchyTree } from "@/utils/tree";
-import { userKey, type DataInfo } from "@/utils/auth";
-import { type menuType, routerArrays } from "@/layout/types";
-import { useMultiTagsStoreHook } from "@/store/modules/multiTags";
-import { usePermissionStoreHook } from "@/store/modules/permission";
+import {getConfig} from "@/config";
+import {buildHierarchyTree} from "@/utils/tree";
+import {userKey, type DataInfo} from "@/utils/auth";
+import {type menuType, routerArrays} from "@/layout/types";
+import {useMultiTagsStoreHook} from "@/store/modules/multiTags";
+import {usePermissionStoreHook} from "@/store/modules/permission";
+
 const IFrame = () => import("@/layout/frame.vue");
 // https://cn.vitejs.dev/guide/features.html#glob-import
 const modulesRoutes = import.meta.glob("/src/views/**/*.{vue,tsx}");
 
 // 动态路由
-import { getAsyncRoutes } from "@/api/routes";
+import {getAsyncRoutes} from "@/api/routes";
 
 function handRank(routeInfo: any) {
-  const { name, path, parentId, meta } = routeInfo;
+  const {name, path, parentId, meta} = routeInfo;
   return isAllEmpty(parentId)
     ? isAllEmpty(meta?.rank) ||
-      (meta?.rank === 0 && name !== "Home" && path !== "/")
+    (meta?.rank === 0 && name !== "Home" && path !== "/")
       ? true
       : false
     : false;
@@ -191,32 +192,30 @@ function handleAsyncRoutes(routeList) {
 
 /** 初始化路由（`new Promise` 写法防止在异步请求中造成无限循环）*/
 function initRouter() {
-  if (getConfig()?.CachingAsyncRoutes) {
-    // 开启动态路由缓存本地localStorage
-    const key = "async-routes";
-    const asyncRouteList = storageLocal().getItem(key) as any;
-    if (asyncRouteList && asyncRouteList?.length > 0) {
-      return new Promise(resolve => {
-        handleAsyncRoutes(asyncRouteList);
-        resolve(router);
-      });
-    } else {
-      return new Promise(resolve => {
-        getAsyncRoutes().then(({ data }) => {
-          handleAsyncRoutes(cloneDeep(data));
-          storageLocal().setItem(key, data);
-          resolve(router);
-        });
-      });
-    }
-  } else {
+  if (!getConfig()?.CachingAsyncRoutes) {
     return new Promise(resolve => {
-      getAsyncRoutes().then(({ data }) => {
+      getAsyncRoutes().then(({data}) => {
         handleAsyncRoutes(cloneDeep(data));
         resolve(router);
       });
     });
   }
+  // 开启动态路由缓存本地localStorage
+  const key = "async-routes";
+  const asyncRouteList = storageLocal().getItem(key) as any;
+  if (asyncRouteList && asyncRouteList?.length > 0) {
+    return new Promise(resolve => {
+      handleAsyncRoutes(asyncRouteList);
+      resolve(router);
+    });
+  }
+  return new Promise(resolve => {
+    getAsyncRoutes().then(({data}) => {
+      handleAsyncRoutes(cloneDeep(data));
+      storageLocal().setItem(key, data);
+      resolve(router);
+    });
+  });
 }
 
 /**
@@ -257,14 +256,14 @@ function formatTwoStageRoutes(routesList: RouteRecordRaw[]) {
         children: []
       });
     } else {
-      newRoutesList[0]?.children.push({ ...v });
+      newRoutesList[0]?.children.push({...v});
     }
   });
   return newRoutesList;
 }
 
 /** 处理缓存路由（添加、删除、刷新） */
-function handleAliveRoute({ name }: ToRouteType, mode?: string) {
+function handleAliveRoute({name}: ToRouteType, mode?: string) {
   switch (mode) {
     case "add":
       usePermissionStoreHook().cacheOperate({
@@ -402,6 +401,7 @@ export {
   getParentPaths,
   findRouteByPath,
   handleAliveRoute,
+  handleAsyncRoutes,
   formatTwoStageRoutes,
   formatFlatteningRoutes,
   filterNoPermissionTree

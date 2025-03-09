@@ -1,8 +1,6 @@
-import { frame } from "@/router/enums";
-
+import {frame} from "@/router/enums";
 export default {
   path: "/glances",
-  redirect: "/glances/index",
   meta: {
     icon: "ri:links-fill",
     title: "glances",
@@ -14,9 +12,10 @@ export default {
       name: "glances",
       meta: {
         title: "glances",
-        frameSrc: "http://localhost:61208/",
+        frameSrc: "http://127.0.0.1:61208",
+        frameLoading: false,
         keepAlive: true,
-      }
+      },
     }
   ]
 } satisfies RouteConfigsTable;

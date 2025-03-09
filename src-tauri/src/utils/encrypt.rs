@@ -72,6 +72,7 @@ pub fn encrypt_data(data: &str) -> Result<String, Box<dyn Error>> {
     // Concatenate nonce and ciphertext and encode them in base64
     let mut combined = nonce;
     combined.extend(ciphertext);
+    // base64
     Ok(STANDARD.encode(combined))
 }
 
