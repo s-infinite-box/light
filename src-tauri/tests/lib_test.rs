@@ -38,7 +38,7 @@ fn encrypt_data() {
 // 测试解密
 #[test]
 fn decrypt_data() {
-    let encrypted = "HXyODRDn9VdAtUXj+9Sd571n1FVcp+fkx10+0f4zESIfBYDPna2ZEA==";
+    let encrypted = "Ss63kqQCn7/3LZ9wDjyadVeRutQoqGmYg7b6jKSIxNDbinY6MJR6wJvLm48=";
     println!("Encrypted data: {:?}", encrypted);
     let decrypted = encrypt::decrypt_data(&encrypted);
     assert!(decrypted.is_ok());

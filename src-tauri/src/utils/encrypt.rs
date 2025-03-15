@@ -13,7 +13,7 @@ use std::{env, fs};
 const NONCE_LENGTH: usize = 12;
 pub static PPHOME_PATH: &str = "/root/p/pphome";
 pub static PPHOME_PATH_ENV: &str = "p_dir";
-pub static KEYFILE: &str = "p_dir";
+pub static KEYFILE: &str = ".encryption_key";
 fn pphome_home_dir() -> Result<PathBuf> {
     // 读取环境变量中的pphome路径
     if let Ok(val) = env::var(PPHOME_PATH_ENV) {
