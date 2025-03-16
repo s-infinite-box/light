@@ -43,7 +43,7 @@
   "productName": "mh-light",
   "mainBinaryName": "mh-light",
   "version": "../package.json",
-  "identifier": "com.tauri.pure",
+  "identifier": "com.tauri.mh-light",
   "plugins": {},
   "app": {
     "windows": [
