@@ -7,8 +7,8 @@ fn main() {
   // println!("cargo:rustc-link-search=native={}", "./");
   // 静态库创建
   // println!("cargo:rustc-link-lib=static={}", "hellowrold");
-	let library_name = "hellowrold";
-	let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
-	println!("cargo:rustc-link-lib=static={}", library_name);
-	println!("cargo:rustc-link-search=native={}", Path::new(&root).join("../").display());
+	// let library_name = "hellowrold";
+	// let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
+	// println!("cargo:rustc-link-lib=static={}", library_name);
+	// println!("cargo:rustc-link-search=native={}", Path::new(&root).join("../").display());
 }
