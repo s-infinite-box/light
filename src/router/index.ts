@@ -131,7 +131,8 @@ router.beforeEach((to: ToRouteType, _from, next) => {
     refreshToken: "eyJhbGciOiJIUzUxMiJ9.adminRefresh",
     expires: "2100/10/30 00:00:00"
   };
-  handleAsyncRoutes(addRoutes)
+  // 动态路由需要处理, 不能直接用
+  handleAsyncRoutes(addRoutes);
   NProgress.start();
   const externalLink = isUrl(to?.name as string);
   if (!externalLink) {

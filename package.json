@@ -25,7 +25,6 @@
     "prepare": "husky",
     "preinstall": "npx only-allow pnpm"
   },
-
   "dependencies": {
     "@pureadmin/descriptions": "^1.2.1",
     "@pureadmin/table": "^3.2.1",
