@@ -1,11 +1,6 @@
-#include <stdio.h>
+#include "stdio.h"
 
-
-void HelloWorld() {
-    printf("%s\n\n\n", "hello form c");
-}
-
-int main() {
-    printf("%s\n\n\n", "hello c");
-    HelloWorld();
+int hello(void){
+    printf("hello lib, from C\n");
+    return 0;
 }
