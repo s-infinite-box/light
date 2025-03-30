@@ -26,7 +26,8 @@ const home = 0, // 平台规定只有 home 路由的 rank 才能为 0 ，所以�
   ppt = 23,
   mind = 24,
   guide = 25,
-  menuoverflow = 26;
+  menuoverflow = 26,
+  coolerControl = 103;
 
 export {
   home,
@@ -55,5 +56,6 @@ export {
   ppt,
   mind,
   guide,
-  menuoverflow
+  menuoverflow,
+  coolerControl
 };

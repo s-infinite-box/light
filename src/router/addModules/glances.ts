@@ -14,8 +14,8 @@ export default {
         title: "glances",
         frameSrc: "http://127.0.0.1:61208",
         frameLoading: false,
-        keepAlive: true,
-      },
+        keepAlive: true
+      }
     }
   ]
 } satisfies RouteConfigsTable;
