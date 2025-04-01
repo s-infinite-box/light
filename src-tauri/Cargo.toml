@@ -24,14 +24,33 @@ serde = { version = "1.0", features = ["derive"] }
 tauri = { version = "2", features = [] }
 tauri-plugin-shell = "2"
 log = "0.4"
-tauri-plugin-log = "2.0.0-rc"
-aes-gcm = { version = "0.10.3", features = ["std"] }
-base64 = "0.22"
-anyhow = "1.0"
-
-
+tauri-plugin-log = "2"
+aes-gcm = { version = "0", features = ["std"] }
+base64 = "0"
+anyhow = "1"
+tokio = { version = "1", features = ["full"] }
+futures = "0"
+sea-query = "0"
+async-std = { version = "1", features = ["attributes", "tokio1"] }
 # 系统随机数包装接口
 getrandom = "0.2"
+
+[dependencies.sea-orm-migration]
+version = "1"
+features = [
+    "runtime-tokio-rustls", # `ASYNC_RUNTIME` feature
+    "sqlx-sqlite",
+]
+
+[dependencies.sea-orm]
+version = "1"
+features = [
+    "sqlx-sqlite",
+    "debug-print",
+    "runtime-tokio-rustls",
+    "macros"
+]
+
 [features]
 # by default Tauri runs in production mode
 # when `tauri dev` runs it is executed with `cargo run --no-default-features` if `devPath` is an URL

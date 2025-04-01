@@ -1,6 +1,6 @@
 use tauri::{Emitter, Manager};
 use tauri::menu::{MenuBuilder, MenuId, MenuItemBuilder, SubmenuBuilder};
-
+pub mod migration;
 pub mod utils;
 pub mod cmds;
 
