@@ -1,6 +1,5 @@
+use light_tauri_lib::utils::encrypt;
 /// 集成测试目录 与src同级
-use song_vue_tauri_lib;
-use song_vue_tauri_lib::utils::encrypt;
 
 #[test]
 fn get_encryption_key() {

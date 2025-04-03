@@ -2,15 +2,15 @@ use sea_orm_migration::prelude::*;
 pub struct Migration;
 impl MigrationName for Migration {
   fn name(&self) -> &str {
-    "table_create_passwd_202504021"
+    "table_create_passwd_tag_202504021"
   }
 }
 
 #[derive(Iden)]
-pub enum Dict {
-  /// 类型
+pub enum PasswdTag {
+  /// 密码ID
   PasswdID,
-  /// 名称
+  /// 标签ID
   TagID,
 
   /// !--公共字段--!
@@ -33,16 +33,16 @@ impl MigrationTrait for Migration {
     manager
       .create_table(
         Table::create()
-          .table(Dict::Table)
+          .table(PasswdTag::Table)
           // 表字段
-          .col(ColumnDef::new(Dict::TagID).string().not_null())
-          .col(ColumnDef::new(Dict::PasswdID).string().not_null())
+          .col(ColumnDef::new(PasswdTag::TagID).string().not_null())
+          .col(ColumnDef::new(PasswdTag::PasswdID).string().not_null())
           // 公共字段
-          .col(ColumnDef::new(Dict::CreatedData).date_time().not_null())
-          .col(ColumnDef::new(Dict::CreatedBy).string().not_null())
-          .col(ColumnDef::new(Dict::UpdatedData).date_time().not_null())
-          .col(ColumnDef::new(Dict::UpdatedBy).string().not_null())
-          .col(ColumnDef::new(Dict::IsDelete).integer().not_null())
+          .col(ColumnDef::new(PasswdTag::CreatedData).date_time().not_null())
+          .col(ColumnDef::new(PasswdTag::CreatedBy).string().not_null())
+          .col(ColumnDef::new(PasswdTag::UpdatedData).date_time().not_null())
+          .col(ColumnDef::new(PasswdTag::UpdatedBy).string().not_null())
+          .col(ColumnDef::new(PasswdTag::IsDelete).integer().not_null())
           .to_owned(),
       )
       .await
@@ -50,7 +50,7 @@ impl MigrationTrait for Migration {
 
   async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
     manager
-      .drop_table(Table::drop().table(Dict::Table).to_owned())
+      .drop_table(Table::drop().table(PasswdTag::Table).to_owned())
       .await
   }
 }

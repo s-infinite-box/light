@@ -2,7 +2,7 @@ use sea_orm_migration::prelude::*;
 pub struct Migration;
 impl MigrationName for Migration {
   fn name(&self) -> &str {
-    "table_create_passwd_202504021"
+    "table_create_dict_202504021"
   }
 }
 
@@ -33,6 +33,7 @@ pub enum Dict {
 #[async_trait::async_trait]
 impl MigrationTrait for Migration {
   async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+    // https://www.sea-ql.org/SeaORM/docs/migration/writing-migration/#schema-mutation-methods
     manager
       .create_table(
         Table::create()
@@ -50,7 +51,8 @@ impl MigrationTrait for Migration {
           .col(ColumnDef::new(Dict::IsDelete).integer().not_null())
           .to_owned(),
       )
-      .await
+      .await?;
+    Ok(())
   }
 
   async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {

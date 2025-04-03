@@ -1,7 +1,7 @@
 [workspace]
 members = [
-    "migration",
-    "common"
+  "light_common",
+  "light_migration"
 ]
 
 [package]
@@ -12,7 +12,7 @@ authors = ["songmh"]
 license = "MIT"
 repository = "https://gitee.com/mh_song/song_vue_tauri"
 default-run = "light_tauri"
-edition = "2021"
+edition = "2024"
 #rust-version = "1.85"
 
 [profile.dev]
@@ -43,13 +43,13 @@ log = "0"
 aes-gcm = { version = "0", features = ["std"] }
 base64 = "0"
 anyhow = "1"
-tokio = { version = "1", features = ["full"] }
-futures = "0"
-async-std = { version = "1", features = ["attributes", "tokio1"] }
+
 # 系统随机数包装接口
-getrandom = "0"
+getrandom = "0.3"
+
 # rocket
-rocket = "0"
+rocket = { version = "0", features = ["json"] }
+
 # tauri
 tauri = { version = "2", features = [] }
 tauri-plugin-shell = "2"
@@ -57,6 +57,9 @@ tauri-plugin-log = "2"
 # sea
 sea-query = "0"
 sea-orm = { version = "1", features = ["sqlx-sqlite", "debug-print", "runtime-tokio-rustls", "macros"] }
+
+# 本地create
+light_common = { path = "light_common" }
 
 [features]
 # by default Tauri runs in production mode

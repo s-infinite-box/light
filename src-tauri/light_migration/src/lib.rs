@@ -1,6 +1,8 @@
 pub use sea_orm_migration::prelude::*;
 
 pub mod mgt;
+pub mod generate;
+
 pub struct Migrator;
 
 #[async_trait::async_trait]
