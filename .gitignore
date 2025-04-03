@@ -22,3 +22,6 @@ pnpm-lock.yaml
 *.sln
 tsconfig.tsbuildinfo
 *.iml
+
+*/Cargo.lock
+*/target/*

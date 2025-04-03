@@ -1,0 +1,9 @@
+[package]
+name = "light_common"
+version = "0.1.0"
+edition = "2024"
+[lib]
+name = "light_common"
+path = "src/lib.rs"
+[dependencies]
+dirs = "6"

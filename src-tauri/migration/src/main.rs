@@ -1,11 +1,12 @@
 use sea_orm_migration::prelude::*;
+use std::path::MAIN_SEPARATOR_STR;
 
-use song_vue_tauri_lib::migration::Migrator;
+use migration::Migrator;
 use sea_orm::{Database, DatabaseConnection, DbErr};
-
 async fn run() -> Result<(), DbErr> {
-    let conn: DatabaseConnection = Database::connect("sqlite://../sqlite.db").await.expect("db connect error");
 
+    let conn: DatabaseConnection = Database::connect(get_db_url()).await.expect("db connect error");
+    
     // 重置
     Migrator::reset(&conn).await?;
     // 同步
@@ -14,7 +15,6 @@ async fn run() -> Result<(), DbErr> {
     // let schema_manager = SchemaManager::new(&conn); // To investigate the schema
     // assert!(schema_manager.has_table("bakery").await?);
     // assert!(schema_manager.has_table("chef").await?);
-
     Ok(())
 }
 #[async_std::main]

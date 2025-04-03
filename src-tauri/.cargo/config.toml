@@ -1,0 +1,16 @@
+[build]
+#jobs = -1                    # number of parallel jobs, defaults to # of CPUs
+
+[env]
+# Set ENV_VAR_NAME=value for any process run by Cargo
+ENV_VAR_NAME = "value"
+
+[source.crates-io]
+replace-with = 'mirror'
+
+[source.mirror]
+ registry = "https://mirrors.tuna.tsinghua.edu.cn/git/crates.io-index.git"
+# rustcc社区
+#registry = "https://code.aliyun.com/rustcc/crates.io-index.git"
+# 中国科学技术大学
+# registry = "https://mirrors.ustc.edu.cn/crates.io-index"
