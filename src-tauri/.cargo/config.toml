@@ -1,6 +1,12 @@
+### https://doc.rust-lang.org/cargo/reference/config.html#netgit-fetch-with-cli
 [build]
 #jobs = -1                    # number of parallel jobs, defaults to # of CPUs
-
+[alias]     # command aliases
+b = "build"
+c = "check"
+t = "test"
+r = "run"
+rr = "run --release"
 [env]
 # Set ENV_VAR_NAME=value for any process run by Cargo
 ENV_VAR_NAME = "value"

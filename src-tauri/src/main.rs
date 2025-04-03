@@ -14,7 +14,7 @@ async fn rocket() -> _ {
     Ok(conn) => conn,
     Err(err) => panic!("{}", err),
   };
-  light_tauri_lib::run();
+  let _ = light_tauri_lib::run();
 
   rocket::build()
     .manage(conn)

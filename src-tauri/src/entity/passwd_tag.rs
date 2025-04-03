@@ -7,6 +7,8 @@ use sea_orm::entity::prelude::*;
 pub struct Model {
   pub tag_id: String,
   pub passwd_id: String,
+  #[sea_orm(primary_key, auto_increment = false)]
+  pub id: String,
   pub created_data: TimeDateTime,
   pub created_by: String,
   pub updated_data: TimeDateTime,
