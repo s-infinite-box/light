@@ -8,7 +8,7 @@ pub mod api;
 pub mod entity;
 /// tauri 启动
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub async fn run() {
+pub fn run() {
   tauri::Builder::default()
     .setup(|app| {
       let about_id = MenuId::new("about");

@@ -3,9 +3,10 @@
   windows_subsystem = "windows"
 )]
 
+use light_common::conf::get_sqlite_conn;
 use light_tauri_lib::api;
 use rocket::{launch, routes};
-use light_common::conf::get_sqlite_conn;
+use std::thread;
 
 ///
 #[launch]
@@ -14,12 +15,10 @@ async fn rocket() -> _ {
     Ok(conn) => conn,
     Err(err) => panic!("{}", err),
   };
-  let _ = light_tauri_lib::run();
 
+  light_tauri_lib::run();
+  
   rocket::build()
     .manage(conn)
-    .mount("/", routes![
-      api::index,
-      api::get_all_passwd])
+    .mount("/", routes![api::index, api::get_all_passwd])
 }
-
