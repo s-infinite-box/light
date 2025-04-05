@@ -7,6 +7,8 @@
     "devUrl": "http://localhost:21783"
   },
   "bundle": {
+
+    "resources": [],
     "active": true,
     "targets": ["dmg", "deb", "appimage", "msi"],
     "icon": [
@@ -31,7 +33,7 @@
       "digestAlgorithm": "sha256",
       "timestampUrl": ""
     },
-    "resources": [],
+
     "externalBin": [],
     "longDescription": "",
     "linux": {

@@ -1,7 +1,7 @@
 [workspace]
 members = [
-  "light_common",
-  "light_migration"
+    "light_common",
+    "light_migration"
 ]
 
 [package]
@@ -34,7 +34,7 @@ path = "src/lib.rs"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "2", features = ["config-toml"] }
 
 [dependencies]
 serde_json = "1"
@@ -51,7 +51,7 @@ getrandom = "0.3"
 rocket = { version = "0", features = ["json"] }
 
 # tauri
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["config-toml", "devtools"] }
 tauri-plugin-shell = "2"
 tauri-plugin-log = "2"
 # sea
@@ -60,6 +60,9 @@ sea-orm = { version = "1", features = ["sqlx-sqlite", "debug-print", "runtime-to
 
 # 本地create
 light_common = { path = "light_common" }
+tokio = { version = "1.0.0", features = ["rt", "rt-multi-thread", "macros"] }
+tauri-plugin-devtools = "2.0.0"
+tauri-plugin-devtools-app = "2.0.0"
 
 [features]
 # by default Tauri runs in production mode
@@ -68,3 +71,6 @@ default = ["custom-protocol"]
 # this feature is used for production builds where `devPath` points to the filesystem
 # DO NOT remove this
 custom-protocol = ["tauri/custom-protocol"]
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"

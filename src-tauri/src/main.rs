@@ -3,7 +3,6 @@
   windows_subsystem = "windows"
 )]
 
-///
 fn main() {
   light_tauri_lib::run();
 }

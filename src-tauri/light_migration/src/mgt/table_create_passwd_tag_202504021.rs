@@ -40,10 +40,23 @@ impl MigrationTrait for Migration {
           .col(ColumnDef::new(PasswdTag::TagID).string().not_null())
           .col(ColumnDef::new(PasswdTag::PasswdID).string().not_null())
           // 公共字段
-          .col(ColumnDef::new(PasswdTag::Id).string().not_null().primary_key())
-          .col(ColumnDef::new(PasswdTag::CreatedData).date_time().not_null())
+          .col(
+            ColumnDef::new(PasswdTag::Id)
+              .string()
+              .not_null()
+              .primary_key(),
+          )
+          .col(
+            ColumnDef::new(PasswdTag::CreatedData)
+              .date_time()
+              .not_null(),
+          )
           .col(ColumnDef::new(PasswdTag::CreatedBy).string().not_null())
-          .col(ColumnDef::new(PasswdTag::UpdatedData).date_time().not_null())
+          .col(
+            ColumnDef::new(PasswdTag::UpdatedData)
+              .date_time()
+              .not_null(),
+          )
           .col(ColumnDef::new(PasswdTag::UpdatedBy).string().not_null())
           .col(ColumnDef::new(PasswdTag::IsDelete).integer().not_null())
           .to_owned(),

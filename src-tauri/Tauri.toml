@@ -1,0 +1,44 @@
+"$schema" = "../node_modules/@tauri-apps/cli/schema.json"
+productName = "mh-light"
+mainBinaryName = "mh-light"
+version = "../package.json"
+identifier = "com.tauri.mh-light"
+
+[build]
+beforeDevCommand = "pnpm browser:dev"
+beforeBuildCommand = "pnpm browser:build"
+frontendDist = "../dist"
+devUrl = "http://localhost:21783"
+
+[bundle]
+active = true
+targets = [ "dmg", "deb", "appimage", "msi" ]
+icon = [ "icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico" ]
+copyright = "Copyright © mh-light"
+category = "DeveloperTool"
+shortDescription = ""
+longDescription = ""
+resources = []
+[bundle.macOS]
+exceptionDomain = ""
+
+[bundle.windows]
+digestAlgorithm = "sha256"
+timestampUrl = ""
+
+[bundle.linux]
+[bundle.linux.deb]
+
+[plugins]
+
+
+[app]
+[[app.windows]]
+fullscreen = false
+height = 768
+resizable = true
+title = "mh-light"
+width = 1024
+useHttpsScheme = true
+
+[app.security]

@@ -3,43 +3,41 @@ use light_tauri_lib::utils::encrypt;
 
 #[test]
 fn get_encryption_key() {
-    let encryption_key = encrypt::get_encryption_key();
-    assert!(encryption_key.is_ok());
-    log::info!("{:?}", encryption_key)
+  let encryption_key = encrypt::get_encryption_key();
+  assert!(encryption_key.is_ok());
+  log::info!("{:?}", encryption_key)
 }
 
 // 测试
 #[test]
 fn test() {
-    let data = "uDIS4xAJ1y9cwjcM";
-    let encrypted = encrypt::encrypt_data(data);
-    assert!(encrypted.is_ok());
-    let encrypted = encrypted.unwrap();
-    println!("Encrypted data: {:?}", encrypted);
-    let decrypted = encrypt::decrypt_data(&encrypted);
-    assert!(decrypted.is_ok());
-    println!("Decrypted data: {:?}", decrypted.unwrap());
+  let data = "uDIS4xAJ1y9cwjcM";
+  let encrypted = encrypt::encrypt_data(data);
+  assert!(encrypted.is_ok());
+  let encrypted = encrypted.unwrap();
+  println!("Encrypted data: {:?}", encrypted);
+  let decrypted = encrypt::decrypt_data(&encrypted);
+  assert!(decrypted.is_ok());
+  println!("Decrypted data: {:?}", decrypted.unwrap());
 }
-
 
 // 测试加密
 #[test]
 fn encrypt_data() {
-    // 原始数据
-    let data = "41349407-7501-4b7d-9ba3-8c1165ef05ef";
-    let encrypted = encrypt::encrypt_data(data);
-    assert!(encrypted.is_ok());
-    let encrypted = encrypted.unwrap();
-    println!("Encrypted data: {:?}", encrypted);
+  // 原始数据
+  let data = "41349407-7501-4b7d-9ba3-8c1165ef05ef";
+  let encrypted = encrypt::encrypt_data(data);
+  assert!(encrypted.is_ok());
+  let encrypted = encrypted.unwrap();
+  println!("Encrypted data: {:?}", encrypted);
 }
-
 
 // 测试解密
 #[test]
 fn decrypt_data() {
-    let encrypted = "Ss63kqQCn7/3LZ9wDjyadVeRutQoqGmYg7b6jKSIxNDbinY6MJR6wJvLm48=";
-    println!("Encrypted data: {:?}", encrypted);
-    let decrypted = encrypt::decrypt_data(&encrypted);
-    assert!(decrypted.is_ok());
-    println!("Decrypted data: {:?}", decrypted.unwrap());
+  let encrypted = "Ss63kqQCn7/3LZ9wDjyadVeRutQoqGmYg7b6jKSIxNDbinY6MJR6wJvLm48=";
+  println!("Encrypted data: {:?}", encrypted);
+  let decrypted = encrypt::decrypt_data(&encrypted);
+  assert!(decrypted.is_ok());
+  println!("Decrypted data: {:?}", decrypted.unwrap());
 }
