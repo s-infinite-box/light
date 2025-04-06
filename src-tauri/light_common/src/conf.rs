@@ -27,6 +27,7 @@ pub fn get_sqlite_db_url() -> Option<String> {
   }
 }
 
+// 连接参数 todo
 pub async fn get_sqlite_conn() -> Result<DatabaseConnection, DbErr> {
   info!("get conn");
   Database::connect(get_sqlite_db_url().expect("get db url error")).await

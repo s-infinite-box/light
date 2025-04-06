@@ -1,2 +1,3 @@
 pub mod encrypt;
-pub mod help;
+pub mod error;
+pub mod logging;

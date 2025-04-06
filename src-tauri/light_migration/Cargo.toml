@@ -11,14 +11,12 @@ path = "src/lib.rs"
 [dependencies]
 # 异步框架
 async-std = "1"
-# 日志
-tracing = "0"
 # 数据库表操作
 sea-orm-migration = { version = "1", features = ["runtime-async-std", "sqlx-sqlite", ] }
 # 实体类操作
 sea-orm-cli = { version = "1"}
 # 读取.env配置
-clap_derive = "4"
+#clap_derive = "4"
 # 本地create，抽象公共代码，避免重复编写
 light_common = { path = "../light_common" }
-clap = { version = "4.5.35", features = ["derive"] }
+#clap = { version = "4.5.35", features = ["derive"] }
