@@ -1,8 +1,6 @@
 use crate::constants::*;
 use sea_orm::{Database, DatabaseConnection, DbErr};
 use std::path::PathBuf;
-use tracing::info;
-
 pub fn get_config_path() -> Option<PathBuf> {
   if let Some(home) = dirs::home_dir() {
     return Some(home.join(CONFIG_DIR));
@@ -28,7 +26,29 @@ pub fn get_sqlite_db_url() -> Option<String> {
 }
 
 // 连接参数 todo
-pub async fn get_sqlite_conn() -> Result<DatabaseConnection, DbErr> {
-  info!("get conn");
-  Database::connect(get_sqlite_db_url().expect("get db url error")).await
+pub fn get_sqlite_conn() -> Result<DatabaseConnection, DbErr> {
+  // 另起线程，避免当前线程执行future,future又等待当前线程释放资源，导致死锁
+  // https://huanglei.rocks/posts/bridging-sync-and-async-rust/
+  std::thread::spawn(move || {
+    // 创建tokio::runtime，因为此方法应该只在系统启动时调用一次，故而创建临时rt
+    // todo, 考虑复用，创建全局静态rt
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build().unwrap();
+    futures::executor::block_on(async {
+      // 这里使用 runtime 来 block
+      rt.block_on(
+        Database::connect(get_sqlite_db_url().expect("get db url error")),
+      )
+    })
+  }).join().unwrap()
+}
+
+// test
+#[cfg(test)]
+mod test{
+  #[test]
+  fn test_get_sqlite_db_url() {
+    let db = super::get_sqlite_conn().expect("get db conn error");
+  }
 }

@@ -5,8 +5,6 @@ use tauri::{AppHandle, Emitter, Manager};
 
 pub mod cmds;
 pub mod core;
-pub mod entity;
-pub mod service;
 pub mod utils;
 
 /// tauri 启动
@@ -23,7 +21,7 @@ pub fn run() {
     }))
     .setup(|app| {
       //  初始化菜单
-      light::init_menu?;
+      light::init_menu(app)?;
       //  初始化核心对象
       tauri::async_runtime::block_on(async move {
         light::resolve_setup(app).await;

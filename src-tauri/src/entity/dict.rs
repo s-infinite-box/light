@@ -3,13 +3,20 @@
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Eq, Serialize, Deserialize)]
-#[sea_orm(table_name = "dict")]
+#[derive(Copy, Clone, Default, Debug, DeriveEntity)]
+pub struct Entity;
+
+impl EntityName for Entity {
+  fn table_name(&self) -> &str {
+    "dict"
+  }
+}
+
+#[derive(Clone, Debug, PartialEq, DeriveModel, DeriveActiveModel, Eq, Serialize, Deserialize)]
 pub struct Model {
   pub r#type: Option<String>,
   pub name: String,
   pub value: Option<String>,
-  #[sea_orm(primary_key, auto_increment = false)]
   pub id: String,
   pub created_data: TimeDateTime,
   pub created_by: String,
@@ -18,7 +25,55 @@ pub struct Model {
   pub is_delete: i32,
 }
 
-#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#[derive(Copy, Clone, Debug, EnumIter, DeriveColumn)]
+pub enum Column {
+  Type,
+  Name,
+  Value,
+  Id,
+  CreatedData,
+  CreatedBy,
+  UpdatedData,
+  UpdatedBy,
+  IsDelete,
+}
+
+#[derive(Copy, Clone, Debug, EnumIter, DerivePrimaryKey)]
+pub enum PrimaryKey {
+  Id,
+}
+
+impl PrimaryKeyTrait for PrimaryKey {
+  type ValueType = String;
+  fn auto_increment() -> bool {
+    false
+  }
+}
+
+#[derive(Copy, Clone, Debug, EnumIter)]
 pub enum Relation {}
+
+impl ColumnTrait for Column {
+  type EntityName = Entity;
+  fn def(&self) -> ColumnDef {
+    match self {
+      Self::Type => ColumnType::String(StringLen::None).def().null(),
+      Self::Name => ColumnType::String(StringLen::None).def(),
+      Self::Value => ColumnType::String(StringLen::None).def().null(),
+      Self::Id => ColumnType::String(StringLen::None).def(),
+      Self::CreatedData => ColumnType::DateTime.def(),
+      Self::CreatedBy => ColumnType::String(StringLen::None).def(),
+      Self::UpdatedData => ColumnType::DateTime.def(),
+      Self::UpdatedBy => ColumnType::String(StringLen::None).def(),
+      Self::IsDelete => ColumnType::Integer.def(),
+    }
+  }
+}
+
+impl RelationTrait for Relation {
+  fn def(&self) -> RelationDef {
+    panic!("No RelationDef")
+  }
+}
 
 impl ActiveModelBehavior for ActiveModel {}

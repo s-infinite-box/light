@@ -1,5 +1,5 @@
 #[async_std::main]
 async fn main() {
-    // 生成实体类
+    // 数据库表生成
     light_migration::db_proc().await.expect("db proc error");
 }

@@ -1,12 +1,12 @@
 pub mod mgt;
 
-use light_common::conf::{get_sqlite_conn, get_sqlite_db_url};
+use light_common::conf::get_sqlite_conn;
 use sea_orm::DbErr;
 use sea_orm_cli::run_generate_command;
+use sea_orm_cli::{DateTimeCrate, GenerateSubcommands};
 use sea_orm_migration::prelude::*;
 use sea_orm_migration::prelude::*;
 use std::error::Error;
-use sea_orm_cli::{DateTimeCrate, GenerateSubcommands};
 use std::path::MAIN_SEPARATOR_STR;
 
 pub struct Migrator;
@@ -23,7 +23,7 @@ impl MigratorTrait for Migrator {
 }
 
 pub async fn db_proc() -> Result<(), DbErr> {
-  let conn = get_sqlite_conn().await.expect("get db conn error");
+  let conn = get_sqlite_conn().expect("get db conn error");
   // https://www.sea-ql.org/SeaORM/docs/migration/running-migration/#migrating-programmatically
   // up all
   // Migrator::up(&conn, None).await?;
@@ -42,15 +42,13 @@ pub async fn db_proc() -> Result<(), DbErr> {
   Ok(())
 }
 
-pub async fn entity_proc() -> Result<(), Box<dyn Error>> {
+pub async fn entity_proc(db_url: String, entity_path: String, tables: Vec<String>) -> Result<(), Box<dyn Error>> {
   println!("{}", get_entity_path());
   run_generate_command(
     build_generate_command(
-      // db url
-      get_sqlite_db_url().expect("get db url error"),
-      // entity dir
-      get_entity_path(),
-      vec![],
+      db_url,
+      entity_path,
+      tables
     ),
     true,
   )
@@ -64,8 +62,8 @@ pub fn build_generate_command(
   tables: Vec<String>,
 ) -> GenerateSubcommands {
   GenerateSubcommands::Entity {
-    compact_format: false,
-    expanded_format: false,
+    compact_format: true,
+    expanded_format: true,
     include_hidden_tables: false,
     tables, // 表名集合
     ignore_tables: vec!["seaql_migrations".to_owned()],

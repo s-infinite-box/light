@@ -1,3 +1,4 @@
+use crate::entity::passwd;
 use crate::service::passwd_service;
 use crate::utils::encrypt;
 use crate::wrap_err;
@@ -19,16 +20,19 @@ pub fn decrypt_data(data: &str) -> CmdResult<String> {
 }
 
 // 密码管理
+// #[tauri::command]
+// pub async fn get_all_passwd() {
+//   wrap_err!(passwd_service::find_all_passwd().await);
+// }
 #[tauri::command]
-pub fn get_all_passwd() -> CmdResult<Vec<serde_json::Value>> {
-
-  wrap_err!(passwd_service::find_all_passwd())
+pub async fn add_passwd(input_str: &str) -> CmdResult<serde_json::Value> {
+  wrap_err!(passwd_service::insert_passwd(input_str).await)
 }
 #[tauri::command]
-pub fn insert_passwd(passwd: serde_json::Value) -> CmdResult<serde_json::Value> {
-  wrap_err!(passwd_service::insert_passwd(passwd))
+pub async fn update_passwd(input_str: &str) -> CmdResult<serde_json::Value> {
+  wrap_err!(passwd_service::update_passwd(input_str).await)
 }
-#[tauri::command]
-pub fn remove_passwd(passwd: &str) -> CmdResult<serde_json::Value> {
-  wrap_err!(passwd_service::remove_passwd(passwd))
-}
+// #[tauri::command]
+// pub async fn remove_passwd(id: &str) -> CmdResult<serde_json::Value> {
+//   wrap_err!(passwd_service::delete_passwd(id).await)
+// }

@@ -1,4 +1,3 @@
-use crate::service::DB;
 use crate::utils::error;
 use once_cell::sync::OnceCell;
 use parking_lot::RwLock;
@@ -6,6 +5,7 @@ use sea_orm::DatabaseConnection;
 use std::sync::Arc;
 use tauri::menu::{MenuBuilder, MenuId, MenuItemBuilder, SubmenuBuilder};
 use tauri::{App, AppHandle, Emitter, Manager};
+use light_common::conf::get_sqlite_conn;
 
 pub static VERSION: OnceCell<String> = OnceCell::new();
 
@@ -42,15 +42,14 @@ impl Light {
 
 pub async fn resolve_setup(app: &mut App) {
   error::redirect_panic_to_log();
-
+  //  初始化版本号
   VERSION.get_or_init(|| app.package_info().version.to_string().clone());
-
   //  初始化核心对象
-  Light::global().init(app.app_handle(), DB.clone());
+  Light::global().init(app.app_handle(), get_sqlite_conn().unwrap());
 }
 
-pub fn init_menu(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>>{
-  // 菜单按钮
+pub fn init_menu(app: &mut App) -> Result<(), Box<dyn std::error::Error>>{
+  //  菜单按钮
   let about_id = MenuId::new("about");
   let refresh_id = MenuId::new("refresh");
   let close_id = MenuId::new("close");
