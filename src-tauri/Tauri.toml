@@ -5,8 +5,8 @@ version = "../package.json"
 identifier = "com.tauri.mh-light"
 
 [build]
-beforeDevCommand = "pnpm browser:dev"
-beforeBuildCommand = "pnpm browser:build"
+beforeDevCommand = "pnpm web:dev"
+beforeBuildCommand = "pnpm web:build"
 frontendDist = "../dist"
 devUrl = "http://localhost:21783"
 

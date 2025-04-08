@@ -104,7 +104,7 @@ pub fn get_entity_path() -> String {
   if app_path_str.is_empty() {
     panic!("get entity path error")
   }
-  app_path_str + MAIN_SEPARATOR_STR + "src" + MAIN_SEPARATOR_STR + "entity"
+  app_path_str + MAIN_SEPARATOR_STR + "light_orm" + MAIN_SEPARATOR_STR + "src" + MAIN_SEPARATOR_STR + "entity"
 
   // env::current_dir()
   //   .expect("get current dir error")

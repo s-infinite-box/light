@@ -3,24 +3,74 @@
 use sea_orm::entity::prelude::*;
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, PartialEq, DeriveEntityModel, Eq, Serialize, Deserialize)]
-#[sea_orm(table_name = "SPORT")]
+#[derive(Copy, Clone, Default, Debug, DeriveEntity)]
+pub struct Entity;
+
+impl EntityName for Entity {
+  fn table_name(&self) -> &str {
+    "SPORT"
+  }
+}
+
+#[derive(Clone, Debug, PartialEq, DeriveModel, DeriveActiveModel, Eq, Serialize, Deserialize)]
 pub struct Model {
-  #[sea_orm(column_name = "COUNT")]
   pub count: Decimal,
-  #[sea_orm(column_name = "CREATE_DATE", column_type = "Text", nullable)]
   pub create_date: Option<String>,
-  #[sea_orm(column_name = "UNIT", column_type = "Text", nullable)]
   pub unit: Option<String>,
-  #[sea_orm(column_name = "CREATE_TIME", column_type = "Text", nullable)]
   pub create_time: Option<String>,
-  #[sea_orm(column_name = "TYPE", column_type = "Text")]
   pub r#type: String,
-  #[sea_orm(column_name = "ID", primary_key)]
   pub id: i32,
 }
 
-#[derive(Copy, Clone, Debug, EnumIter, DeriveRelation)]
+#[derive(Copy, Clone, Debug, EnumIter, DeriveColumn)]
+pub enum Column {
+  #[sea_orm(column_name = "COUNT")]
+  Count,
+  #[sea_orm(column_name = "CREATE_DATE")]
+  CreateDate,
+  #[sea_orm(column_name = "UNIT")]
+  Unit,
+  #[sea_orm(column_name = "CREATE_TIME")]
+  CreateTime,
+  #[sea_orm(column_name = "TYPE")]
+  Type,
+  #[sea_orm(column_name = "ID")]
+  Id,
+}
+
+#[derive(Copy, Clone, Debug, EnumIter, DerivePrimaryKey)]
+pub enum PrimaryKey {
+  Id,
+}
+
+impl PrimaryKeyTrait for PrimaryKey {
+  type ValueType = i32;
+  fn auto_increment() -> bool {
+    true
+  }
+}
+
+#[derive(Copy, Clone, Debug, EnumIter)]
 pub enum Relation {}
+
+impl ColumnTrait for Column {
+  type EntityName = Entity;
+  fn def(&self) -> ColumnDef {
+    match self {
+      Self::Count => ColumnType::Decimal(None).def(),
+      Self::CreateDate => ColumnType::Text.def().null(),
+      Self::Unit => ColumnType::Text.def().null(),
+      Self::CreateTime => ColumnType::Text.def().null(),
+      Self::Type => ColumnType::Text.def(),
+      Self::Id => ColumnType::Integer.def(),
+    }
+  }
+}
+
+impl RelationTrait for Relation {
+  fn def(&self) -> RelationDef {
+    panic!("No RelationDef")
+  }
+}
 
 impl ActiveModelBehavior for ActiveModel {}

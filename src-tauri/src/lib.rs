@@ -1,7 +1,6 @@
 use cmds::*;
 use core::light;
-use tauri::menu::{MenuBuilder, MenuId, MenuItemBuilder, SubmenuBuilder};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle,  Manager};
 
 pub mod cmds;
 pub mod core;
