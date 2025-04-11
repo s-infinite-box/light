@@ -5,7 +5,6 @@ use sea_orm::DbErr;
 use sea_orm_cli::run_generate_command;
 use sea_orm_cli::{DateTimeCrate, GenerateSubcommands};
 use sea_orm_migration::prelude::*;
-use sea_orm_migration::prelude::*;
 use std::error::Error;
 use std::path::MAIN_SEPARATOR_STR;
 

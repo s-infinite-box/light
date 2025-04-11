@@ -1,4 +1,5 @@
 use sea_orm_migration::prelude::*;
+
 pub struct Migration;
 impl MigrationName for Migration {
   fn name(&self) -> &str {
@@ -38,12 +39,13 @@ impl MigrationTrait for Migration {
       .create_table(
         Table::create()
           .table(Dict::Table)
+          .if_not_exists()
           // 表字段
           .col(ColumnDef::new(Dict::Type).string())
           .col(ColumnDef::new(Dict::Name).string().not_null())
           .col(ColumnDef::new(Dict::Value).string())
           // 公共字段
-          .col(ColumnDef::new(Dict::Id).string().not_null().primary_key())
+          .col(ColumnDef::new(Dict::Id).uuid().not_null().primary_key())
           .col(ColumnDef::new(Dict::CreatedData).date_time().not_null())
           .col(ColumnDef::new(Dict::CreatedBy).string().not_null())
           .col(ColumnDef::new(Dict::UpdatedData).date_time().not_null())

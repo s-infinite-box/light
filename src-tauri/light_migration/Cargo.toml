@@ -11,8 +11,15 @@ path = "src/lib.rs"
 [dependencies]
 # 异步框架
 async-std = "1"
+log = "0.4"
+chrono = "0.4.40"
 # 数据库表操作
-sea-orm-migration = { version = "1", features = ["runtime-async-std", "sqlx-sqlite", ] }
+sea-orm-migration = { version = "1", features = [
+    "runtime-async-std",
+    "sqlx-sqlite",
+    "with-uuid",
+    "with-chrono",
+] }
 # 实体类操作
 sea-orm-cli = { version = "1"}
 # 读取.env配置

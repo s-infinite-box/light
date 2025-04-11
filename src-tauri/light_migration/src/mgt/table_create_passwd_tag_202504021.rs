@@ -36,13 +36,14 @@ impl MigrationTrait for Migration {
       .create_table(
         Table::create()
           .table(PasswdTag::Table)
+          .if_not_exists()
           // 表字段
           .col(ColumnDef::new(PasswdTag::TagID).string().not_null())
           .col(ColumnDef::new(PasswdTag::PasswdID).string().not_null())
           // 公共字段
           .col(
             ColumnDef::new(PasswdTag::Id)
-              .string()
+              .uuid()
               .not_null()
               .primary_key(),
           )

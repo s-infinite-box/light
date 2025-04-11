@@ -17,7 +17,7 @@ pub struct Model {
   pub username: Option<String>,
   pub password: String,
   pub category: Option<String>,
-  pub id: String,
+  pub id: Uuid,
   pub created_data: TimeDateTime,
   pub created_by: String,
   pub updated_data: TimeDateTime,
@@ -44,7 +44,7 @@ pub enum PrimaryKey {
 }
 
 impl PrimaryKeyTrait for PrimaryKey {
-  type ValueType = String;
+  type ValueType = Uuid;
   fn auto_increment() -> bool {
     false
   }
@@ -60,7 +60,7 @@ impl ColumnTrait for Column {
       Self::Username => ColumnType::String(StringLen::None).def().null(),
       Self::Password => ColumnType::String(StringLen::None).def(),
       Self::Category => ColumnType::String(StringLen::None).def().null(),
-      Self::Id => ColumnType::String(StringLen::None).def(),
+      Self::Id => ColumnType::Uuid.def(),
       Self::CreatedData => ColumnType::DateTime.def(),
       Self::CreatedBy => ColumnType::String(StringLen::None).def(),
       Self::UpdatedData => ColumnType::DateTime.def(),

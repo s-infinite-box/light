@@ -37,12 +37,13 @@ impl MigrationTrait for Migration {
       .create_table(
         Table::create()
           .table(Passwd::Table)
+          .if_not_exists()
           // 表字段
           .col(ColumnDef::new(Passwd::Username).string())
           .col(ColumnDef::new(Passwd::Password).string().not_null())
           .col(ColumnDef::new(Passwd::Category).string())
           // 公共字段
-          .col(ColumnDef::new(Passwd::Id).string().not_null().primary_key())
+          .col(ColumnDef::new(Passwd::Id).uuid().not_null().primary_key())
           .col(ColumnDef::new(Passwd::CreatedData).date_time().not_null())
           .col(ColumnDef::new(Passwd::CreatedBy).string().not_null())
           .col(ColumnDef::new(Passwd::UpdatedData).date_time().not_null())
