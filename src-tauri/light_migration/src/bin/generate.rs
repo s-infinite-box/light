@@ -1,6 +1,7 @@
-use light_common::conf::get_sqlite_db_url;
-use light_migration::get_entity_path;
+use light_common::conf::{get_sqlite_conn, get_sqlite_db_url};
+use light_migration::{Migrator, get_entity_path};
 use sea_orm_cli::{DateTimeCrate, GenerateSubcommands, run_generate_command};
+use sea_orm_migration::MigratorTrait;
 
 /**
 # 根据数据库表生成实体类
@@ -9,63 +10,52 @@ use sea_orm_cli::{DateTimeCrate, GenerateSubcommands, run_generate_command};
 */
 #[async_std::main]
 async fn main() {
-  // 执行cli 从执行命令行获取参数
-  // cli::run_cli(Migrator).await;
-  let db_url = get_sqlite_db_url().expect("get db url error");
+  // 重新生成数据
+  // **注意会清空所有表数据**
+  Migrator::refresh(&get_sqlite_conn().expect("get db conn error"))
+    .await
+    .expect("TODO: panic message");
+
+  //  生成实体类
   let generate_subcommands = GenerateSubcommands::Entity {
+    //  看源码这个配置没取这个参数
     compact_format: true,
+    //  
     expanded_format: true,
     include_hidden_tables: false,
-    tables: vec![], // 表名集合 如果为空则生成所有表
+    // 表名集合 如果为空则生成所有表
+    tables: vec![], 
+    // 忽略表集合
     ignore_tables: vec!["seaql_migrations".to_owned()],
-    max_connections: 1,
+    max_connections: 5,
     acquire_timeout: 30,
-    output_dir: get_entity_path(), // 输出目录
+    // 输出目录
+    output_dir: get_entity_path(),
+    // 数据库架构
     database_schema: None,
-    database_url: db_url,           // 数据库连接
-    with_prelude: "all".to_owned(), // 生成prelude.rs 将entity结构体as为实体类名称
-    with_serde: "both".to_owned(),  // 序列化
+    // 数据库连接
+    database_url: get_sqlite_db_url().expect("get db url error"),
+    // 生成prelude.rs 将entity结构体as为实体类名称
+    with_prelude: "all".to_owned(),
+    // 序列化 both：同时添加序列化和反序列化
+    with_serde: "both".to_owned(),
     serde_skip_deserializing_primary_key: false,
     serde_skip_hidden_column: false,
     with_copy_enums: false,
-    date_time_crate: DateTimeCrate::Chrono, // 时间框架
-    lib: false,                             // lib or mod
+    // 时间框架
+    date_time_crate: DateTimeCrate::Chrono,
+    // 实体类创建lib.rs or mod.rs
+    lib: false,
+    // 拓展派生宏
     model_extra_derives: vec![],
-    model_extra_attributes: vec![], //
-    enum_extra_derives: vec![],     // enum拓展派生宏
-    enum_extra_attributes: vec![],  // enum拓展属性
-    seaography: true,
+    enum_extra_derives: vec![],
+    // 拓展属性
+    model_extra_attributes: vec![],
+    enum_extra_attributes: vec![],
+    //  GraphQL
+    seaography: false,
     impl_active_model_behavior: true,
   };
-  // match &generate_subcommands {
-  //   GenerateSubcommands::Entity {
-  //     compact_format: _,
-  //     expanded_format,
-  //     include_hidden_tables,
-  //     tables,
-  //     ignore_tables,
-  //     max_connections,
-  //     acquire_timeout,
-  //     output_dir,
-  //     database_schema,
-  //     database_url,
-  //     with_prelude,
-  //     with_serde,
-  //     serde_skip_deserializing_primary_key,
-  //     serde_skip_hidden_column,
-  //     with_copy_enums,
-  //     date_time_crate,
-  //     lib,
-  //     model_extra_derives,
-  //     model_extra_attributes,
-  //     enum_extra_derives,
-  //     enum_extra_attributes,
-  //     seaography,
-  //     impl_active_model_behavior,
-  //   } => {
-  //     println!("{database_url}");
-  //   }
-  // };
 
   let _ = run_generate_command(generate_subcommands, true)
     .await

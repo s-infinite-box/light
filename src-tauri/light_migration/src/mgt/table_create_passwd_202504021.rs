@@ -19,11 +19,11 @@ pub enum Passwd {
   Table,
   Id,
   /// 创建时间
-  CreatedData,
+  CreatedDate,
   /// 创建操作所在主机
   CreatedBy,
   /// 更新时间
-  UpdatedData,
+  UpdatedDate,
   /// 更新操作所在主机
   UpdatedBy,
   /// 1：已删，0：未删
@@ -44,9 +44,9 @@ impl MigrationTrait for Migration {
           .col(ColumnDef::new(Passwd::Category).string())
           // 公共字段
           .col(ColumnDef::new(Passwd::Id).uuid().not_null().primary_key())
-          .col(ColumnDef::new(Passwd::CreatedData).date_time().not_null())
+          .col(ColumnDef::new(Passwd::CreatedDate).date_time().not_null())
           .col(ColumnDef::new(Passwd::CreatedBy).string().not_null())
-          .col(ColumnDef::new(Passwd::UpdatedData).date_time().not_null())
+          .col(ColumnDef::new(Passwd::UpdatedDate).date_time().not_null())
           .col(ColumnDef::new(Passwd::UpdatedBy).string().not_null())
           .col(ColumnDef::new(Passwd::IsDelete).integer().not_null())
           .to_owned(),

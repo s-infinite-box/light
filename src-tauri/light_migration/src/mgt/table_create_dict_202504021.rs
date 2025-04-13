@@ -20,11 +20,11 @@ pub enum Dict {
   Table,
   Id,
   /// 创建时间
-  CreatedData,
+  CreatedDate,
   /// 创建操作所在主机
   CreatedBy,
   /// 更新时间
-  UpdatedData,
+  UpdatedDate,
   /// 更新操作所在主机
   UpdatedBy,
   /// 1：已删，0：未删
@@ -46,9 +46,9 @@ impl MigrationTrait for Migration {
           .col(ColumnDef::new(Dict::Value).string())
           // 公共字段
           .col(ColumnDef::new(Dict::Id).uuid().not_null().primary_key())
-          .col(ColumnDef::new(Dict::CreatedData).date_time().not_null())
+          .col(ColumnDef::new(Dict::CreatedDate).date_time().not_null())
           .col(ColumnDef::new(Dict::CreatedBy).string().not_null())
-          .col(ColumnDef::new(Dict::UpdatedData).date_time().not_null())
+          .col(ColumnDef::new(Dict::UpdatedDate).date_time().not_null())
           .col(ColumnDef::new(Dict::UpdatedBy).string().not_null())
           .col(ColumnDef::new(Dict::IsDelete).integer().not_null())
           .to_owned(),

@@ -66,42 +66,48 @@ mod test {
     println!("{:?}", res);
   }
 
-  // 插入
+  // sea 原始 crud
   #[tokio::test]
-  async fn test_proc_passwd() {
+  async fn test_passwd_crud() {
     let db1 = get_sqlite_conn().unwrap();
     let db = &db1;
-    
-    // 插入
-    let input = r#"{"username": "test", "password": "123456", "category": "test"}"#;
 
-    let p = serde_json::to_value(input).unwrap();
-    println!("{:?}", p);
-    
+    // 插入
+    // let input = r#"{"username": "test", "password": "123456", "category": "test"}"#;
+    // let p = serde_json::to_value(input).unwrap();
+    // println!("{:?}", p);
+
+    let uuid = Uuid::new_v4();
+
     let result = ActiveModel {
-      username: Set(Some(p["username"].to_string())),
-      password: Set(p["password"].to_string()),
-      category: Set(Some(p["category"].to_string())),
-      id: Set(Uuid::new_v4()),
-      created_data: Set(time::PrimitiveDateTime::l),
+      username: Set(Some("test".to_owned())),
+      password: Set("123456".to_owned()),
+      category: Set(Some("test".to_owned())),
+      id: Set(uuid),
+      created_date: Set(chrono::Local::now().naive_local()),
       created_by: Set("admin".to_string()),
-      ..Default::default()
-    }.insert(db).await;
-    
+      updated_date: Set(chrono::Local::now().naive_local()),
+      updated_by: Set("admin".to_string()),
+      is_delete: Set(0),
+    }
+    .insert(db)
+    .await;
+
     if result.is_err() {
       println!("{:?}", result.err().unwrap().to_string());
       return;
     }
-    
-    
-    let res = insert_passwd(db, input).await.unwrap();
+    println!("insert result: {:?}", result.unwrap());
 
-    println!("{:?}", res);
-    let res = aw!(find_all_passwd(db));
-    println!("{:?}", res);
-    // 修改
-    // let input = r#"{"id": 1, "username": "test1", "password": "123456", "category": "test"}"#;
-    // let res = update_passwd(&db, input).await.unwrap();
-    // println!("{:?}", res);
+    let result = Entity::find_by_id(uuid).one(db).await.expect("find error").unwrap();
+    println!("find: {:?}", result);
+    let mut active_model = result.into_active_model();
+    active_model.username = Set(Some("update".to_owned()));
+    let model = active_model.update(db).await.expect("update error");
+    println!("update: {:?}", model);
+    
+    let result = model.into_active_model().delete(db).await.expect("delete error");
+    println!("delete: {:?}", result);
+    
   }
 }

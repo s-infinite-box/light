@@ -18,11 +18,11 @@ pub enum PasswdTag {
   Table,
   Id,
   /// 创建时间
-  CreatedData,
+  CreatedDate,
   /// 创建操作所在主机
   CreatedBy,
   /// 更新时间
-  UpdatedData,
+  UpdatedDate,
   /// 更新操作所在主机
   UpdatedBy,
   /// 1：已删，0：未删
@@ -48,13 +48,13 @@ impl MigrationTrait for Migration {
               .primary_key(),
           )
           .col(
-            ColumnDef::new(PasswdTag::CreatedData)
+            ColumnDef::new(PasswdTag::CreatedDate)
               .date_time()
               .not_null(),
           )
           .col(ColumnDef::new(PasswdTag::CreatedBy).string().not_null())
           .col(
-            ColumnDef::new(PasswdTag::UpdatedData)
+            ColumnDef::new(PasswdTag::UpdatedDate)
               .date_time()
               .not_null(),
           )
