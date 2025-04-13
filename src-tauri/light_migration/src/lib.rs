@@ -2,10 +2,7 @@ pub mod mgt;
 
 use light_common::conf::get_sqlite_conn;
 use sea_orm::DbErr;
-use sea_orm_cli::run_generate_command;
-use sea_orm_cli::{DateTimeCrate, GenerateSubcommands};
 use sea_orm_migration::prelude::*;
-use std::error::Error;
 use std::path::MAIN_SEPARATOR_STR;
 
 pub struct Migrator;
@@ -41,51 +38,6 @@ pub async fn db_proc() -> Result<(), DbErr> {
   Ok(())
 }
 
-pub async fn entity_proc(db_url: String, entity_path: String, tables: Vec<String>) -> Result<(), Box<dyn Error>> {
-  println!("{}", get_entity_path());
-  run_generate_command(
-    build_generate_command(
-      db_url,
-      entity_path,
-      tables
-    ),
-    true,
-  )
-  .await
-}
-
-
-pub fn build_generate_command(
-  database_url: String,
-  output_dir: String,
-  tables: Vec<String>,
-) -> GenerateSubcommands {
-  GenerateSubcommands::Entity {
-    compact_format: true,
-    expanded_format: true,
-    include_hidden_tables: false,
-    tables, // 表名集合
-    ignore_tables: vec!["seaql_migrations".to_owned()],
-    max_connections: 1,
-    acquire_timeout: 30,
-    output_dir, // 输出目录
-    database_schema: None,
-    database_url, // 数据库连接
-    with_prelude: "all".to_owned(),
-    with_serde: "both".to_owned(), // 序列化
-    serde_skip_deserializing_primary_key: false,
-    serde_skip_hidden_column: false,
-    with_copy_enums: false,
-    date_time_crate: DateTimeCrate::Time,
-    lib: false,
-    model_extra_derives: vec![],
-    model_extra_attributes: vec![],
-    enum_extra_derives: vec![],
-    enum_extra_attributes: vec![],
-    seaography: false,
-    impl_active_model_behavior: true,
-  }
-}
 
 pub fn get_entity_path() -> String {
   let mut app_path_str = String::new();

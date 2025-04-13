@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "tauri": "tauri",
-    "dev": "RUST_BACKTRACE=full tauri dev",
+    "dev": "tauri dev",
     "serve": "pnpm dev",
     "build": "tauri build",
     "icon": "tauri icon public/app-icon.png",
