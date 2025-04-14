@@ -51,6 +51,7 @@ pub async fn delete_passwd(
 mod test {
   use super::*;
   use light_common::conf::get_sqlite_conn;
+  use serde_json::json;
   macro_rules! aw {
     ($e:expr) => {
       // tokio 异步测试
@@ -73,10 +74,6 @@ mod test {
     let db = &db1;
 
     // 插入
-    // let input = r#"{"username": "test", "password": "123456", "category": "test"}"#;
-    // let p = serde_json::to_value(input).unwrap();
-    // println!("{:?}", p);
-
     let uuid = Uuid::new_v4();
 
     let result = ActiveModel {
@@ -99,15 +96,95 @@ mod test {
     }
     println!("insert result: {:?}", result.unwrap());
 
-    let result = Entity::find_by_id(uuid).one(db).await.expect("find error").unwrap();
+    let result = Entity::find_by_id(uuid)
+      .one(db)
+      .await
+      .expect("find error")
+      .unwrap();
     println!("find: {:?}", result);
     let mut active_model = result.into_active_model();
     active_model.username = Set(Some("update".to_owned()));
     let model = active_model.update(db).await.expect("update error");
     println!("update: {:?}", model);
-    
-    let result = model.into_active_model().delete(db).await.expect("delete error");
+
+    let result = model
+      .into_active_model()
+      .delete(db)
+      .await
+      .expect("delete error");
     println!("delete: {:?}", result);
-    
+  }
+
+  // string json model 转换
+  #[tokio::test]
+  async fn test_passwd_json() {
+    let input = r#"{
+      "username": "test",
+      "password": "123456",
+      "category": "test"
+    }"#;
+    // 序列化为json
+    let p: Value = serde_json::from_str(input).unwrap();
+    assert_eq!(
+      p,
+      json!({
+        "password": "123456",
+        "username": "test",
+        "category": "test"
+      })
+    );
+    assert_eq!(p["password"], "123456".to_string());
+    println!("password: {:?}", p["password"]);
+    assert_eq!(
+      p.get("password").unwrap().to_string(),
+      "\"123456\"".to_string()
+    );
+    println!("password: {:?}", p.get("password"));
+    // 直接序列化为Model 需要有全部字段 否则会panic
+    // let input = r#"{
+    //   "username": "test",
+    //   "password": "123456",
+    //   "category": "test",
+    //   "id": "1",
+    // }"#;
+    // let p: Model = serde_json::from_str(input).unwrap();
+    let db1 = get_sqlite_conn().unwrap();
+    let db = &db1;
+    let uuid = Uuid::new_v4();
+
+    let result = ActiveModel {
+      username: Set(Some("json".to_owned())),
+      password: Set("json123".to_owned()),
+      category: Set(Some("json".to_owned())),
+      id: Set(uuid),
+      created_date: Set(chrono::Local::now().naive_local()),
+      created_by: Set("admin".to_string()),
+      updated_date: Set(chrono::Local::now().naive_local()),
+      updated_by: Set("admin".to_string()),
+      is_delete: Set(0),
+    }
+    .insert(db)
+    .await
+    .expect("insert error");
+    println!("insert result: {:?}", result);
+    let result = Entity::find_by_id(uuid).one(db).await.unwrap().unwrap();
+    // model 转 json str
+    let rlt_str = serde_json::to_string(&result).unwrap();
+    println!("model ==> json_str: {}", rlt_str);
+    // model 转 json
+    let json = serde_json::to_value(result).unwrap();
+    println!("model ==> json: {:?}", json);
+    // json 转 json str
+    let json_str = serde_json::to_string(&json).unwrap();
+    println!("json ==> json_str: {}", json_str);
+    // json 转 model
+    let model: Model = serde_json::from_value(json).unwrap();
+    println!("json ==> model: {:?}", model);
+    // json str 转model
+    let model: Model = serde_json::from_str(rlt_str.as_str()).unwrap();
+    println!("json_str ==> model: {:?}", model);
+    // json str 转 json
+    let json: Value = serde_json::from_str(rlt_str.as_str()).unwrap();
+    println!("json_str ==> json: {:?}", json);
   }
 }

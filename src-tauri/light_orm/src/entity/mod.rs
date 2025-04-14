@@ -2,6 +2,7 @@
 
 pub mod prelude;
 
+pub mod behavior;
 pub mod dict;
 pub mod passwd;
 pub mod passwd_tag;

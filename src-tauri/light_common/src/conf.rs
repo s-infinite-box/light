@@ -2,10 +2,10 @@ use crate::constants::*;
 use sea_orm::{Database, DatabaseConnection, DbErr};
 use std::path::PathBuf;
 pub fn get_config_path() -> Option<PathBuf> {
-  if let Some(home) = dirs::home_dir() {
-    return Some(home.join(CONFIG_DIR));
+  match dirs::home_dir() {
+    None => None,
+    Some(home) => Some(home.join(CONFIG_DIR)),
   }
-  None
 }
 
 pub fn get_sqlite_db_path() -> Option<PathBuf> {
@@ -20,7 +20,7 @@ pub fn get_sqlite_db_url() -> Option<String> {
     None => None,
     Some(db_path) => {
       // 不加参数"?mode=rwc"，强制手动初始化
-      Some(SQLITE_DB_URL_PREFIX.to_string() + db_path.to_str().unwrap())
+      Some(SQLITE_DB_URL_PREFIX.to_string() + db_path.to_str().unwrap() + "?mode=rwc")
     }
   }
 }
@@ -33,20 +33,23 @@ pub fn get_sqlite_conn() -> Result<DatabaseConnection, DbErr> {
     // 创建tokio::runtime，因为此方法应该只在系统启动时调用一次，故而创建临时rt
     // todo, 考虑复用，创建全局静态rt
     let rt = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build().unwrap();
+      .enable_all()
+      .build()
+      .unwrap();
     futures::executor::block_on(async {
       // 这里使用 runtime 来 block
-      rt.block_on(
-        Database::connect(get_sqlite_db_url().expect("get db url error")),
-      )
+      rt.block_on(Database::connect(
+        get_sqlite_db_url().expect("get db url error"),
+      ))
     })
-  }).join().unwrap()
+  })
+  .join()
+  .unwrap()
 }
 
 // test
 #[cfg(test)]
-mod test{
+mod test {
   #[test]
   fn test_get_sqlite_db_url() {
     let db = super::get_sqlite_conn().expect("get db conn error");
