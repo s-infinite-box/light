@@ -1,6 +1,6 @@
 use cmds::*;
 use core::light;
-use tauri::{AppHandle,  Manager};
+use tauri::{AppHandle, Manager};
 
 pub mod cmds;
 pub mod core;
@@ -25,9 +25,15 @@ pub fn run() {
       tauri::async_runtime::block_on(async move {
         light::resolve_setup(app).await;
       });
+      //  启动web服务
+      tauri::async_runtime::spawn(async move {
+        let rlt = light_service::start().await;
+        println!("{rlt:?}")
+      });
+      // let _ = light_service::start();
       Ok(())
     })
-    // rust fn register
+    // 注册rust方法到前端
     .invoke_handler(tauri::generate_handler![encrypt_data, decrypt_data,])
     .run(tauri::generate_context!())
     .expect("error while running tauri application");

@@ -107,7 +107,7 @@ impl ActiveModelBehavior for ActiveModel {
   }
 
   /// Will be called before `ActiveModel::delete`
-  async fn before_delete<C>(self, db: &C) -> Result<Self, DbErr>
+  async fn before_delete<C>(self, _db: &C) -> Result<Self, DbErr>
   where
     C: ConnectionTrait,
   {

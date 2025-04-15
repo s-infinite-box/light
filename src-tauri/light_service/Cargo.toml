@@ -1,10 +1,10 @@
 [package]
-name = "light_orm"
+name = "light_service"
 version = "0.1.0"
 edition = "2024"
 
 [lib]
-name = "light_orm"
+name = "light_service"
 path = "src/lib.rs"
 
 [dependencies]
@@ -15,7 +15,7 @@ sea-orm = { version = "1", features = [
     "macros", #  procedural macros for your convenience
     "with-json", # support serde-json types
     "with-uuid",
-#    "with-chrono",
+    "with-chrono",
 ] }
 serde_json = "1"
 serde = { version = "1.0", features = ["derive"] }
@@ -25,6 +25,9 @@ chrono = { version = "0.4", features = ["serde"] }
 anyhow = "1"
 tokio = {version = "1", features = ["macros", "rt-multi-thread"]}
 uuid = { version = "1", features = ["v4"] }
+# rocket
+axum = { version = "0.8", features = ["json"] }
+
 ### 本地create
 # light_common
 light_common = { path = "../light_common" }

@@ -1,6 +1,6 @@
 use light_common::conf::{get_sqlite_conn, get_sqlite_db_url};
-use light_migration::{Migrator, get_entity_path};
-use sea_orm_cli::{DateTimeCrate, GenerateSubcommands, run_generate_command};
+use light_migration::{get_entity_path, Migrator};
+use sea_orm_cli::{run_generate_command, DateTimeCrate, GenerateSubcommands};
 use sea_orm_migration::MigratorTrait;
 
 /**
@@ -20,11 +20,11 @@ async fn main() {
   let generate_subcommands = GenerateSubcommands::Entity {
     //  看源码这个配置没取这个参数
     compact_format: true,
-    //  
+    //
     expanded_format: true,
     include_hidden_tables: false,
     // 表名集合 如果为空则生成所有表
-    tables: vec![], 
+    tables: vec![],
     // 忽略表集合
     ignore_tables: vec!["seaql_migrations".to_owned()],
     max_connections: 5,
@@ -46,10 +46,10 @@ async fn main() {
     date_time_crate: DateTimeCrate::Chrono,
     // 实体类创建lib.rs or mod.rs
     lib: false,
-    // 拓展派生宏
+    // 拓展derives
     model_extra_derives: vec![],
     enum_extra_derives: vec![],
-    // 拓展属性
+    // 拓展attributes
     model_extra_attributes: vec![],
     enum_extra_attributes: vec![],
     //  GraphQL
