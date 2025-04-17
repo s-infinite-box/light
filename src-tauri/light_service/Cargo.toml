@@ -31,6 +31,7 @@ axum = { version = "0.8", features = ["json"] }
 ### 本地create
 # light_common
 light_common = { path = "../light_common" }
+light_macro = { path = "../light_macro"}
 
 [dev-dependencies]
 tokio-test = "*"

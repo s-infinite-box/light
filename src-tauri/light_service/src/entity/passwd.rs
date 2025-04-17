@@ -3,6 +3,7 @@
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
 use serde::{Deserialize, Serialize};
+use light_macro::init_id;
 
 #[derive(Copy, Clone, Default, Debug, DeriveEntity)]
 pub struct Entity;
@@ -25,6 +26,13 @@ pub struct Model {
   pub updated_by: String,
   pub is_delete: i32,
 }
+
+impl Model {
+  pub fn new(username: Option<String>, password: String, category: Option<String>, id: Uuid, created_date: DateTime, created_by: String, updated_date: DateTime, updated_by: String, is_delete: i32) -> Self {
+    Self { username, password, category, id, created_date, created_by, updated_date, updated_by, is_delete }
+  }
+}
+
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveColumn)]
 pub enum Column {
@@ -76,6 +84,7 @@ impl RelationTrait for Relation {
     panic!("No RelationDef")
   }
 }
+init_id!{ Model:id }
 
 #[async_trait]
 impl ActiveModelBehavior for ActiveModel {
@@ -90,7 +99,7 @@ impl ActiveModelBehavior for ActiveModel {
     C: ConnectionTrait,
   {
     println!("!!!before_save, ActiveModelTrait: {:?}", self);
-    self.Ok(self)
+    Ok(self)
   }
 
   /// Will be called after `ActiveModel::insert`, `ActiveModel::update`, and `ActiveModel::save`

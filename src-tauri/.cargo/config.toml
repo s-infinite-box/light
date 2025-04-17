@@ -1,6 +1,7 @@
-### https://doc.rust-lang.org/cargo/reference/config.html#netgit-fetch-with-cli
+### https://doc.rust-lang.org/cargo/reference/config.html#configuration-format
 [build]
 #jobs = -1                    # number of parallel jobs, defaults to # of CPUs
+#rustflags = [ "-C", "link-arg=-nostartfiles"]
 [alias]     # command aliases
 b = "build"
 c = "check"
@@ -9,7 +10,7 @@ r = "run"
 rr = "run --release"
 [env]
 # Set ENV_VAR_NAME=value for any process run by Cargo
-ENV_VAR_NAME = "value"
+CARGO_ENCODED_RUSTFLAGS = "-C link-arg=-nostartfiles"
 
 [source.crates-io]
 replace-with = 'mirror'
