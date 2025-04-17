@@ -90,7 +90,7 @@ impl ActiveModelBehavior for ActiveModel {
     C: ConnectionTrait,
   {
     println!("!!!before_save, ActiveModelTrait: {:?}", self);
-    Ok(self)
+    self.Ok(self)
   }
 
   /// Will be called after `ActiveModel::insert`, `ActiveModel::update`, and `ActiveModel::save`

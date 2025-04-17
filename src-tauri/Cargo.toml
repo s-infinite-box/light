@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "light_common",
+    "light_macro",
     "light_migration",
     "light_service",
 ]
