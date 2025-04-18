@@ -51,7 +51,9 @@ pub async fn delete_passwd(
 mod test {
   use super::*;
   use light_common::conf::get_sqlite_conn;
+  use light_macro::init_id;
   use serde_json::json;
+
   macro_rules! aw {
     ($e:expr) => {
       // tokio 异步测试
@@ -187,7 +189,7 @@ mod test {
     let json: Value = serde_json::from_str(rlt_str.as_str()).unwrap();
     println!("json_str ==> json: {:?}", json);
   }
-  
+
   #[test]
   fn test_passwd_macro() {
     let model = ActiveModel {
@@ -199,10 +201,12 @@ mod test {
       updated_date: Set(chrono::Local::now().naive_local()),
       updated_by: Set("admin".to_string()),
       is_delete: Set(0),
-      ..Default::default()
+      id: Set(Uuid::new_v4()),
     };
+    println!("aaa: {:?}", model.id);
     let mut model = Model::try_from(model).expect("");
+    init_id! { Model:id }
     model.init_id();
-    println!("model: {:?}", model);
+    println!("model: {:?}", model.id);
   }
 }
