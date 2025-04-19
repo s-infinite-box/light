@@ -78,7 +78,7 @@ mod test {
     // 插入
     let uuid = Uuid::new_v4();
 
-    let result = ActiveModel {
+    let active_model = ActiveModel {
       username: Set(Some("test".to_owned())),
       password: Set("123456".to_owned()),
       category: Set(Some("test".to_owned())),
@@ -88,7 +88,9 @@ mod test {
       updated_date: Set(chrono::Local::now().naive_local()),
       updated_by: Set("admin".to_string()),
       is_delete: Set(0),
-    }
+    };
+
+    let result = active_model
     .insert(db)
     .await;
 
@@ -208,5 +210,6 @@ mod test {
     init_id! { Model:id }
     model.init_id();
     println!("model: {:?}", model.id);
+    let model1 = InsertModel::default();
   }
 }

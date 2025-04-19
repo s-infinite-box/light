@@ -29,21 +29,27 @@ use syn::{parse_macro_input, DeriveInput};
 use syn::parse::Parse;
 use crate::derive::expand_light_model;
 
-const COMMON_COLUMN: [&str; 6] = [
+const INSERT_COLUMN: [&str; 6] = [
   "id",
   "created_date",
   "created_by",
+  "is_delete",
   "updated_date",
   "updated_by",
-  "is_delete",
 ];
+
+const UPDATE_COLUMN: [&str; 2] = [
+  "updated_date",
+  "updated_by",
+];
+
 // bang 宏注解
 #[proc_macro]
 pub fn init_id(input: TokenStream) -> TokenStream {
   bang::init_id(input)
 }
 
-#[proc_macro_derive(DeriveActiveModel)]
+#[proc_macro_derive(DeriveLightModel)]
 pub fn enhanced_model(input: TokenStream) -> TokenStream {
   let DeriveInput {
     attrs,
