@@ -3,11 +3,20 @@ name = "light_macro"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+proc-macro = true
+
 [dependencies]
 syn = "2"
 proc-macro2 = "1"
 quote = "1"
 uuid = "1"
-
-[lib]
-proc-macro = true
+sea-orm = { version = "1", features = [
+    "sqlx-sqlite",
+    "debug-print",
+    "runtime-tokio-rustls",
+    "macros", #  procedural macros for your convenience
+    "with-json", # support serde-json types
+    "with-uuid",
+    "with-chrono",
+] }

@@ -3,6 +3,7 @@
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
 use serde::{Deserialize, Serialize};
+use light_common::constants::HOSTNAME;
 
 #[derive(Copy, Clone, Default, Debug, DeriveEntity)]
 pub struct Entity;
@@ -24,32 +25,6 @@ pub struct Model {
   pub updated_date: DateTime,
   pub updated_by: String,
   pub is_delete: i32,
-}
-
-impl Model {
-  pub fn new(
-    username: Option<String>,
-    password: String,
-    category: Option<String>,
-    id: Uuid,
-    created_date: DateTime,
-    created_by: String,
-    updated_date: DateTime,
-    updated_by: String,
-    is_delete: i32,
-  ) -> Self {
-    Self {
-      username,
-      password,
-      category,
-      id,
-      created_date,
-      created_by,
-      updated_date,
-      updated_by,
-      is_delete,
-    }
-  }
 }
 
 #[derive(Copy, Clone, Debug, EnumIter, DeriveColumn)]
@@ -146,5 +121,43 @@ impl ActiveModelBehavior for ActiveModel {
     C: ConnectionTrait,
   {
     Ok(self)
+  }
+}
+
+pub struct InsertModel {
+  pub username: Option<String>,
+  pub password: String,
+  pub category: Option<String>,
+}
+
+pub struct UpdateModel {
+  pub username: Option<String>,
+  pub password: String,
+  pub category: Option<String>,
+  pub id: Uuid,
+  pub created_date: DateTime,
+  pub created_by: String,
+  pub is_delete: i32,
+}
+
+
+
+impl Model {
+  pub fn new(
+    username: Option<String>,
+    password: String,
+    category: Option<String>,
+  ) -> Self {
+    Self {
+      username,
+      password,
+      category,
+      id: Uuid::new_v4(),
+      created_date: chrono::Local::now().naive_local(),
+      created_by: HOSTNAME.clone(),
+      updated_date: chrono::Local::now().naive_local(),
+      updated_by: HOSTNAME.clone(),
+      is_delete: 0,
+    }
   }
 }

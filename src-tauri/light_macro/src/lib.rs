@@ -12,7 +12,9 @@
 /// 3. 设计token解析结构体，impl Parse的parse方法
 /// 4. 实现宏函数
 /// ### derive宏 proc_macro_derive
-///
+/// 1. 设计要实现的内容
+/// 2. 利用syn库解析被注解的内容
+/// 3. 实现宏
 ///
 // 引入宏crate
 extern crate proc_macro;
@@ -23,7 +25,9 @@ mod bang;
 mod derive;
 
 use proc_macro::TokenStream;
+use syn::{parse_macro_input, DeriveInput};
 use syn::parse::Parse;
+use crate::derive::expand_light_model;
 
 const COMMON_COLUMN: [&str; 6] = [
   "id",
@@ -41,5 +45,15 @@ pub fn init_id(input: TokenStream) -> TokenStream {
 
 #[proc_macro_derive(DeriveActiveModel)]
 pub fn enhanced_model(input: TokenStream) -> TokenStream {
-  derive::enhanced_model(input)
+  let DeriveInput {
+    attrs,
+    generics,
+    vis,
+    ident,
+    data,
+  } = parse_macro_input!(input);
+  match expand_light_model(ident, data) {
+    Ok(ts) => ts.into(),
+    Err(e) => e.to_compile_error().into(),
+  }
 }
