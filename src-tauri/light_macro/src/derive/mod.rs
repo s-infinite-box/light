@@ -1,13 +1,10 @@
-use proc_macro::TokenStream;
 use proc_macro2::Ident;
 use quote::{quote, quote_spanned};
-use syn::{Data, DataStruct, DeriveInput, Fields, parse_macro_input, Field};
-use syn::punctuated::IntoIter;
+use syn::punctuated::{IntoIter, Punctuated};
+use syn::token::Comma;
+use syn::{Data, DataStruct, Field, Fields, Meta};
 
-pub fn expand_light_model(
-  ident: Ident,
-  data: Data,
-) -> syn::Result<proc_macro2::TokenStream> {
+pub fn expand_light_model(ident: Ident, data: Data) -> syn::Result<proc_macro2::TokenStream> {
   // including ignored fields
   let all_fields = match data {
     Data::Struct(DataStruct {
@@ -38,7 +35,55 @@ pub fn expand_light_model(
 ///   - model转换
 /// 4. 为ActiveModel，实现ActiveModelBehavior，可以添加一些公共的更新前后缀方法
 /// 是否可以公用DeriveActiveModel宏
-fn derive_light_model(ident: &Ident, fields: IntoIter<Field>) -> syn::Result<proc_macro2::TokenStream> {
-
+fn derive_light_model(
+  ident: &Ident,
+  fields: IntoIter<Field>,
+) -> syn::Result<proc_macro2::TokenStream> {
   todo!()
+}
+
+/// ### 字段属性处理
+/// ```rust
+/// use sea_orm::entity::prelude::*;
+/// use serde::{Deserialize, Serialize};
+/// #[derive(Clone, Debug, PartialEq, Eq, DeriveEntityModel, Serialize, Deserialize)]
+/// #[sea_orm(table_name = "posts")]
+/// pub struct Model {
+///    #[sea_orm(primary_key)]
+///    #[serde(skip_deserializing)]
+///    pub id: i32,
+///    pub title: String,
+///    #[sea_orm(column_type = "Text")]
+///    pub text: String,
+/// }
+/// ```
+
+#[allow(unused_variables)]
+pub(crate) fn field_not_ignored(field: &Field) -> bool {
+  // 迭代所有属性
+  for attr in field.attrs.iter() {
+    // 属性key
+    if let Some(ident) = attr.path().get_ident() {
+      if ident != "sea_orm" {
+        continue;
+      }
+    }
+    // 没有属性
+    else {
+      continue;
+    }
+    // 解析属性值
+    if let Ok(list) = attr.parse_args_with(Punctuated::<Meta, Comma>::parse_terminated) {
+      for meta in list.iter() {
+        if let Meta::Path(path) = meta {
+          if let Some(name) = path.get_ident() {
+            if name == "ignore" {
+              return false;
+            }
+          }
+        }
+      }
+    }
+  }
+  true
 }

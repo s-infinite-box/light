@@ -140,8 +140,6 @@ pub struct UpdateModel {
   pub is_delete: i32,
 }
 
-
-
 impl Model {
   pub fn new(
     username: Option<String>,
