@@ -210,6 +210,5 @@ mod test {
     init_id! { Model:id }
     model.init_id();
     println!("model: {:?}", model.id);
-    let model1 = InsertModel::default();
   }
 }

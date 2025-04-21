@@ -20,7 +20,6 @@ impl EntityName for Entity {
   Debug,
   PartialEq,
   DeriveModel,
-  DeriveLightModel,
   DeriveActiveModel,
   Eq,
   Serialize,
