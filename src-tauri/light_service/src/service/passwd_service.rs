@@ -50,7 +50,7 @@ pub async fn delete_passwd(
 #[cfg(test)]
 mod test {
   use super::*;
-  use crate::entity::passwd::InsertModel;
+  use crate::entity::passwd::{InsertModel, UpdateModel};
   use light_common::conf::get_sqlite_conn;
   use light_macro::init_id;
   use serde_json::json;
@@ -209,6 +209,20 @@ mod test {
     init_id! { Model:id }
     model.init_id();
     println!("model: {:?}", model.id);
-    InsertModel::new()
+    InsertModel::new();
+    let insert_model = InsertModel {
+      username: Default::default(),
+      password: Default::default(),
+      category: Default::default(),
+    };
+    let update_model = UpdateModel {
+      username: Default::default(),
+      password: Default::default(),
+      category: Default::default(),
+      id: Default::default(),
+      created_date: Default::default(),
+      created_by: Default::default(),
+      is_delete: Default::default(),
+    };
   }
 }
