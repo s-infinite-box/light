@@ -12,8 +12,15 @@ devUrl = "http://localhost:21783"
 
 [bundle]
 active = true
-targets = [ "dmg", "deb", "appimage", "msi" ]
-icon = [ "icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico" ]
+targets = ["dmg", "deb", "appimage", "msi"]
+# todo 更换图标
+icon = [
+    "icons/32x32.png",
+    "icons/128x128.png",
+    "icons/128x128@2x.png",
+    "icons/icon.icns",
+    "icons/icon.ico"
+]
 copyright = "Copyright © mh-light"
 category = "DeveloperTool"
 shortDescription = ""
@@ -33,12 +40,13 @@ timestampUrl = ""
 
 
 [app]
+# 窗口设置
 [[app.windows]]
 fullscreen = false
-height = 768
+height = 1600
 resizable = true
 title = "mh-light"
-width = 1024
+width = 2560
 useHttpsScheme = true
 
 [app.security]

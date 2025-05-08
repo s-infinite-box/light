@@ -171,6 +171,7 @@ mod test {
     .expect("insert error");
     println!("insert result: {:?}", result);
     let result = Entity::find_by_id(uuid).one(db).await.unwrap().unwrap();
+    
     // model 转 json str
     let rlt_str = serde_json::to_string(&result).unwrap();
     println!("model ==> json_str: {}", rlt_str);

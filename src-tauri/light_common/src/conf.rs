@@ -25,7 +25,7 @@ pub fn get_sqlite_db_url() -> Option<String> {
   }
 }
 
-// 连接参数 todo
+// 连接参数 
 pub fn get_sqlite_conn() -> Result<DatabaseConnection, DbErr> {
   // 另起线程，避免当前线程执行future,future又等待当前线程释放资源，导致死锁
   // https://huanglei.rocks/posts/bridging-sync-and-async-rust/
@@ -51,7 +51,13 @@ pub fn get_sqlite_conn() -> Result<DatabaseConnection, DbErr> {
 #[cfg(test)]
 mod test {
   #[test]
-  fn test_get_sqlite_db_url() {
+  fn test_get_sqlite_db_conn() {
     let db = super::get_sqlite_conn().expect("get db conn error");
+  }
+  
+  #[test]
+  fn test_get_sqlite_db_url() {
+    let db_url = super::get_sqlite_db_url().expect("get db url error");
+    println!("db_url:{}", db_url);
   }
 }

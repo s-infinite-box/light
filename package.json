@@ -4,7 +4,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "tauri": "tauri",
     "dev": "tauri dev",
     "serve": "pnpm dev",
     "build": "tauri build",
