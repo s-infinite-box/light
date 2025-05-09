@@ -2,9 +2,24 @@ use crate::constants::*;
 use sea_orm::{Database, DatabaseConnection, DbErr};
 use std::path::PathBuf;
 pub fn get_config_path() -> Option<PathBuf> {
+
+  // #[cfg(not(debug_assertions))]
   match dirs::home_dir() {
     None => None,
-    Some(home) => Some(home.join(CONFIG_DIR)),
+    Some(home) => {
+      let config_path = home.join(CONFIG_DIR);
+      // 目录不存在，创建目录
+      if !config_path.exists() {
+        match std::fs::create_dir_all(&config_path) {
+          Ok(_) => {}
+          Err(e) => {
+            eprintln!("create config dir error:{}", e);
+            return None;
+          }
+        }
+      }
+      Some(config_path)
+    },
   }
 }
 
@@ -39,7 +54,7 @@ pub fn get_sqlite_conn() -> Result<DatabaseConnection, DbErr> {
     futures::executor::block_on(async {
       // 这里使用 runtime 来 block
       rt.block_on(Database::connect(
-        get_sqlite_db_url().expect("get db url error"),
+        get_sqlite_db_url().expect("get db url error")
       ))
     })
   })

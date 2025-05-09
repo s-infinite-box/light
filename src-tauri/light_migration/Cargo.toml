@@ -9,6 +9,9 @@ name = "light_migration"
 path = "src/lib.rs"
 
 [dependencies]
+# 本地create，抽象公共代码，避免重复编写
+light_common = { path = "../light_common" }
+
 # 异步框架
 async-std = "1"
 log = "0.4"
@@ -24,6 +27,6 @@ sea-orm-migration = { version = "1", features = [
 sea-orm-cli = { version = "1"}
 # 读取.env配置
 #clap_derive = "4"
-# 本地create，抽象公共代码，避免重复编写
-light_common = { path = "../light_common" }
 #clap = { version = "4.5.35", features = ["derive"] }
+tokio = {version = "1", features = ["macros", "rt-multi-thread"]}
+uuid = { version = "1", features = ["v4"] }
