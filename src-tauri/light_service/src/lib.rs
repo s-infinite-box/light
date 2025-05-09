@@ -11,9 +11,6 @@ pub struct ApiRoute{
 }
 
 pub async fn start() -> anyhow::Result<()> {
-  //  初始化数据库
-  light_migration::db_proc().await.expect("db proc error");
-  
   let router = Router::new();
   let router = router.route("/", get(|| async { "Hello, World!" }));
   

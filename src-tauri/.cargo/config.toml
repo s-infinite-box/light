@@ -2,6 +2,8 @@
 [build]
 #jobs = -1                    # number of parallel jobs, defaults to # of CPUs
 #rustflags = [ "-C", "link-arg=-nostartfiles"]
+incremental = true            # 是否开启增量编译
+
 [alias]     # command aliases
 b = "build"
 c = "check"
