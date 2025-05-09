@@ -24,10 +24,9 @@ extern crate syn;
 mod bang;
 mod derive;
 
+use crate::derive::expand_light_model;
 use proc_macro::TokenStream;
 use syn::{parse_macro_input, DeriveInput};
-use syn::parse::Parse;
-use crate::derive::expand_light_model;
 
 const INSERT_COLUMN: [&str; 6] = [
   "id",
@@ -38,10 +37,7 @@ const INSERT_COLUMN: [&str; 6] = [
   "updated_by",
 ];
 
-const UPDATE_COLUMN: [&str; 2] = [
-  "updated_date",
-  "updated_by",
-];
+const UPDATE_COLUMN: [&str; 2] = ["updated_date", "updated_by"];
 
 // bang 宏注解
 #[proc_macro]
