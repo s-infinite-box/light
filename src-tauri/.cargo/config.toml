@@ -12,13 +12,13 @@ r = "run"
 rr = "run --release"
 [env]
 # Set ENV_VAR_NAME=value for any process run by Cargo
-CARGO_ENCODED_RUSTFLAGS = "-C link-arg=-nostartfiles"
+# CARGO_ENCODED_RUSTFLAGS = "-C link-arg=-nostartfiles"
 
 [source.crates-io]
 replace-with = 'mirror'
 
 [source.mirror]
- registry = "https://mirrors.tuna.tsinghua.edu.cn/git/crates.io-index.git"
+registry = "https://mirrors.tuna.tsinghua.edu.cn/git/crates.io-index.git"
 # rustcc社区
 #registry = "https://code.aliyun.com/rustcc/crates.io-index.git"
 # 中国科学技术大学
