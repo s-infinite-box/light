@@ -15,6 +15,14 @@ export default {
       name: "encryption",
       component: () => import("@/views/encryption/index.vue"),
       meta: {
+        title: "加密"
+      }
+    },
+    {
+      path: "/table/high",
+      name: "PureTableHigh",
+      component: () => import("@/views/encryption/password/index.vue"),
+      meta: {
         title: "密码管理"
       }
     }
