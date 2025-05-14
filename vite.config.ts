@@ -32,7 +32,8 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
         clientFiles: ["./index.html", "./src/{views,components}/*"]
       },
       // Tauri 工作于固定端口，如果端口不可用则报错
-      strictPort: true
+      // strictPort: true
+      strictPort: false
     },
     plugins: getPluginsList(VITE_CDN, VITE_COMPRESSION),
     // https://cn.vitejs.dev/config/dep-optimization-options.html#dep-optimization-options

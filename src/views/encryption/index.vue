@@ -15,18 +15,12 @@ function tabClick({ index }) {
 
 <template>
   <el-card shadow="never" :body-style="{ height: 'calc(100vh - 260px)' }">
-    <template #header>
-      <div class="card-header">
-        <span class="font-medium">
-
-        </span>
-      </div>
-      <span
-        class="mt-2"
-      >
-        代码位置 src/views/schema-form
-      </span>
-    </template>
+    <!--    <template #header>-->
+    <!--      <div class="card-header">-->
+    <!--        <span class="font-medium" />-->
+    <!--      </div>-->
+    <!--      <span class="mt-2"> 代码位置 src/views/schema-form </span>-->
+    <!--    </template>-->
 
     <el-tabs @tab-click="tabClick">
       <template v-for="(item, index) of list" :key="item.key">

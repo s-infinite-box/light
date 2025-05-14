@@ -13,7 +13,7 @@ const tableData = [
   },
   {
     date,
-    name: "Jack",
+    name: "Jack1",
     address: "No. 189, Grove St, Los Angeles"
   }
 ];
@@ -99,11 +99,11 @@ export function useColumns() {
 
   onMounted(() => {
     delay(600).then(() => {
-      const newList = [];
-      Array.from({ length: 6 }).forEach(() => {
-        newList.push(clone(tableData, true));
-      });
-      newList.flat(Infinity).forEach((item, index) => {
+      // const newList = [];
+      // Array.from({ length: 6 }).forEach(() => {
+      //   newList.push(clone(tableData, true));
+      // });
+      tableData.flat(Infinity).forEach((item, index) => {
         dataList.value.push({ id: index, ...item });
       });
       pagination.total = dataList.value.length;
