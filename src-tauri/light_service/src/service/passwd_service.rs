@@ -1,14 +1,28 @@
-use crate::entity::passwd::{ActiveModel, Entity, Model};
-use sea_orm::{
-  ActiveModelTrait, DatabaseConnection, DbErr, DeleteResult, EntityTrait, IntoActiveModel, Set,
-};
+use crate::entity::passwd::{ActiveModel, Column, Entity, Model};
+use sea_orm::{ActiveModelTrait, DatabaseConnection, DbErr, DeleteResult, EntityTrait, IntoActiveModel, PaginatorTrait, QueryOrder, Set};
 use serde_json::Value;
 use std::error::Error;
 use uuid::Uuid;
 
 /// 查询所有密码
-pub async fn find_all_passwd(db: &DatabaseConnection) -> Result<Vec<Model>, DbErr> {
+pub async fn find_all_passwd(db: &DatabaseConnection) -> Result<Vec<Value>, DbErr> {
   Entity::find().into_json().all(db).await
+}
+
+/// 分页查询所有密码
+pub async fn page_passwd(
+  db: &DatabaseConnection,
+  current_page: u64,
+  page_count: u64,
+) -> Result<(Vec<Model>, u64), DbErr> {
+  // Setup paginator
+  let paginator = Entity::find()
+      // .order_by_asc(Column::Id)
+      .paginate(db, page_count);
+  let num_pages = paginator.num_pages().await?;
+  
+  // Fetch paginated posts
+  paginator.fetch_page(current_page - 1).await.map(|p| (p, num_pages))
 }
 
 /// 新增
@@ -60,6 +74,26 @@ mod test {
       // tokio 异步测试
       tokio_test::block_on($e)
     };
+  }
+
+  #[tokio::test]
+  async fn test_findall_passwd_success() {
+    
+  }
+  #[tokio::test]
+  async fn test_page_passwd_success() {
+    let db = &get_sqlite_conn().unwrap();
+
+    // Act
+    let result = page_passwd(&db, 1, 1).await;
+    if result.is_err() {
+      println!("{:?}", result.err().unwrap().to_string());
+      panic!("{}", "test_page_passwd_success error")
+    }
+    // Assert
+    let (data, num_pages) = result.unwrap();
+    assert_eq!(data.len(), 1);
+    
   }
 
   // 同步
@@ -171,7 +205,7 @@ mod test {
     .expect("insert error");
     println!("insert result: {:?}", result);
     let result = Entity::find_by_id(uuid).one(db).await.unwrap().unwrap();
-    
+
     // model 转 json str
     let rlt_str = serde_json::to_string(&result).unwrap();
     println!("model ==> json_str: {}", rlt_str);

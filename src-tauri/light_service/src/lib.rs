@@ -1,8 +1,8 @@
 use axum::Router;
 use axum::routing::get;
 use light_common::conf::get_sqlite_conn;
-use light_migration::Migrator;
 use light_migration::sea_orm_migration::MigratorTrait;
+use light_migration::Migrator;
 use crate::api::passwd_api::page_password;
 
 pub mod api;
@@ -24,6 +24,6 @@ pub async fn start() -> anyhow::Result<()> {
   // Start server
   let listener = tokio::net::TcpListener::bind("0.0.0.0:8008").await?;
   axum::serve(listener, router).await?;
-  
+
   Ok(())
 }
