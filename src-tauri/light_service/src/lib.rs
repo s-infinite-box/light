@@ -18,7 +18,7 @@ pub async fn start() -> anyhow::Result<()> {
 
   // Create the router
   let router = Router::new()
-    // .route("/passwd", get(page_password))
+    .route("/passwd", get(page_password))
     .with_state(conn);
 
   // Start server

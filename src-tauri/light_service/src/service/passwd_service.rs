@@ -7,7 +7,7 @@ use std::error::Error;
 use uuid::Uuid;
 
 /// 查询所有密码
-pub async fn find_all_passwd(db: &DatabaseConnection) -> Result<Vec<Value>, DbErr> {
+pub async fn find_all_passwd(db: &DatabaseConnection) -> Result<Vec<Model>, DbErr> {
   Entity::find().into_json().all(db).await
 }
 

@@ -9,11 +9,12 @@ use axum::{
 };
 use sea_orm::{DatabaseConnection, DbErr};
 use serde_json::Value;
+use crate::entity::passwd::{ActiveModel, Entity, Model};
 
 pub async fn page_password(
   db: State<DatabaseConnection>,
   Query(params): Query<Params>,
-) -> Result<(StatusCode, Vec<Value>), (StatusCode, String)> {
+) -> Result<(StatusCode, Vec<Model>), (StatusCode, String)> {
   let result = passwd_service::find_all_passwd(&db).await;
   match result {
     Ok(v) => {

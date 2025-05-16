@@ -29,22 +29,22 @@ export function useColumns() {
       type: "selection",
       align: "left",
       reserveSelection: true,
-      hide: () => (select.value === "no" ? true : false)
+      hide: () => select.value === "no"
     },
     {
       label: "日期",
       prop: "date",
-      hide: () => (hideVal.value === "hideDate" ? true : false)
+      hide: () => hideVal.value === "hideDate"
     },
     {
       label: "姓名",
       prop: "name",
-      hide: () => (hideVal.value === "hideName" ? true : false)
+      hide: () => hideVal.value === "hideName"
     },
     {
       label: "地址",
       prop: "address",
-      hide: () => (hideVal.value === "hideAddress" ? true : false)
+      hide: () => hideVal.value === "hideAddress"
     }
   ];
 
