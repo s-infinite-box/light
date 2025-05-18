@@ -48,9 +48,9 @@ pub fn init_id(input: TokenStream) -> TokenStream {
 #[proc_macro_derive(DeriveLightModel)]
 pub fn enhanced_model(input: TokenStream) -> TokenStream {
   let DeriveInput {
-    attrs,
-    generics,
-    vis,
+    attrs: _attrs,
+    generics: _generics,
+    vis: _vis,
     ident,
     data,
   } = parse_macro_input!(input);

@@ -2,21 +2,10 @@ import { clone, delay } from "@pureadmin/utils";
 import { ref, onMounted, reactive, watchEffect } from "vue";
 import type { PaginationProps, LoadingConfig, Align } from "@pureadmin/table";
 import dayjs from "dayjs";
+import { getPassword, PasswordModel } from "@/api/password";
 
 const date = dayjs(new Date()).format("YYYY-MM-DD");
 
-const tableData = [
-  {
-    date,
-    name: "Tom",
-    address: "No. 189, Grove St, Los Angeles"
-  },
-  {
-    date,
-    name: "Jack1",
-    address: "No. 189, Grove St, Los Angeles"
-  }
-];
 export function useColumns() {
   const dataList = ref([]);
   const loading = ref(true);
@@ -32,18 +21,18 @@ export function useColumns() {
       hide: () => select.value === "no"
     },
     {
-      label: "日期",
-      prop: "date",
+      label: "用户名",
+      prop: "username",
       hide: () => hideVal.value === "hideDate"
     },
     {
-      label: "姓名",
-      prop: "name",
+      label: "密码",
+      prop: "password",
       hide: () => hideVal.value === "hideName"
     },
     {
-      label: "地址",
-      prop: "address",
+      label: "分类",
+      prop: "category",
       hide: () => hideVal.value === "hideAddress"
     }
   ];
@@ -103,10 +92,14 @@ export function useColumns() {
       // Array.from({ length: 6 }).forEach(() => {
       //   newList.push(clone(tableData, true));
       // });
-      tableData.flat(Infinity).forEach((item, index) => {
-        dataList.value.push({ id: index, ...item });
+      getPassword(pagination.currentPage, pagination.pageSize).then(res => {
+        pagination.total = res.total;
+        dataList.value = res.data;
       });
-      pagination.total = dataList.value.length;
+      // tableData.flat(Infinity).forEach((item, index) => {
+      //   dataList.value.push({ id: index, ...item });
+      // });
+      // pagination.total = dataList.value.length;
       loading.value = false;
     });
   });

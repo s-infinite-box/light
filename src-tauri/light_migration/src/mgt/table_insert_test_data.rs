@@ -19,19 +19,22 @@ impl MigrationName for Migration {
 #[async_trait::async_trait]
 impl MigrationTrait for Migration {
   async fn up(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+    #[cfg(debug_assertions)]
     init_test_data(manager.get_connection()).await?;
-
     Ok(())
   }
 
   async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
+    #[cfg(debug_assertions)]
     reset_init_test_data(manager).await?;
     Ok(())
   }
 }
 
 // todo 学习下为什么需要 <'_>
+// 使用 <'_> 是为了满足 Rust 的借用检查器的需求，确保引用在使用期间是有效的，同时又不必显式地命名生命周期。
 pub async fn reset_init_test_data(manager: &SchemaManager<'_>) -> Result<(), DbErr> {
+  // todo sqlite 不支持truncate，添加其他实现
   if let sea_orm::DatabaseBackend::Sqlite = manager.get_database_backend() {
     return Ok(());
   }

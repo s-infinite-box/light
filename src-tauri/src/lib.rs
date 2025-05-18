@@ -28,6 +28,7 @@ pub fn run() {
       //  启动web服务
       tauri::async_runtime::spawn(async move {
         let rlt = light_service::start().await;
+        #[cfg(debug_assertions)]
         println!("{rlt:?}")
       });
       // let _ = light_service::start();

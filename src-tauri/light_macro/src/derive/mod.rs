@@ -49,7 +49,7 @@ pub fn expand_light_model(ident: Ident, data: Data) -> syn::Result<proc_macro2::
 }
 
 fn derive_expand_model(
-  // 被注解的结构图名称
+  // 被注解的结构体名称
   ident: &Ident,
   // 字段
   fields: IntoIter<Field>,

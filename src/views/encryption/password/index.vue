@@ -1,5 +1,12 @@
-<script setup lang="ts">
+<script setup lang="tsx">
 import { useColumns } from "./columns";
+import {
+  addDialog,
+  closeDialog,
+  updateDialog,
+  closeAllDialog
+} from "@/components/ReDialog";
+import { TableConfig } from "./TableConfig";
 
 const {
   loading,
@@ -15,10 +22,18 @@ const {
   onSizeChange,
   onCurrentChange
 } = useColumns();
+
+function onBaseClick() {
+  addDialog({
+    title: "基础用法",
+    contentRenderer: () => <TableConfig select={select} />
+  });
+}
 </script>
 
 <template>
   <div>
+    <el-button type="primary" @click="onBaseClick">基础用法</el-button>
     <el-space class="float-right mb-4">
       <p class="text-sm">多选：</p>
       <el-radio-group v-model="select" size="small">
@@ -61,7 +76,7 @@ const {
       row-key="id"
       alignWhole="center"
       showOverflowTooltip
-      :size="tableSize as any"
+      :size="tableSize"
       :loading="loading"
       :loading-config="loadingConfig"
       :height="tableSize === 'small' ? 352 : 440"

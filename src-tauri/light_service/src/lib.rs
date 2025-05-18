@@ -22,8 +22,10 @@ pub async fn start() -> anyhow::Result<()> {
     .with_state(conn);
 
   // Start server
-  let listener = tokio::net::TcpListener::bind("0.0.0.0:8008").await?;
+  let addr = "0.0.0.0:8008";
+  let listener = tokio::net::TcpListener::bind(addr).await?;
+  #[cfg(debug_assertions)]
+  println!("Server listening on {}", listener.local_addr()?);
   axum::serve(listener, router).await?;
-
   Ok(())
 }

@@ -14,10 +14,11 @@ pub async fn page_passwd(
   db: &DatabaseConnection,
   current_page: u64,
   page_count: u64,
-) -> Result<(Vec<Model>, u64), DbErr> {
+) -> Result<(Vec<Value>, u64), DbErr> {
   // Setup paginator
   let paginator = Entity::find()
       // .order_by_asc(Column::Id)
+      .into_json()
       .paginate(db, page_count);
   let num_pages = paginator.num_pages().await?;
   
@@ -93,7 +94,8 @@ mod test {
     // Assert
     let (data, num_pages) = result.unwrap();
     assert_eq!(data.len(), 1);
-    
+    println!("page_passwd_success: {:?}", serde_json::to_string(&data).expect("json error"));
+    println!("num_pages: {:?}", num_pages)
   }
 
   // 同步
