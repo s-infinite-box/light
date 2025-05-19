@@ -1,17 +1,15 @@
-import { clone, delay } from "@pureadmin/utils";
-import { ref, onMounted, reactive, watchEffect } from "vue";
+import { ref, onMounted, reactive, watchEffect, type Ref } from "vue";
 import type { PaginationProps, LoadingConfig, Align } from "@pureadmin/table";
-import dayjs from "dayjs";
-import { getPassword, PasswordModel } from "@/api/password";
-
-const date = dayjs(new Date()).format("YYYY-MM-DD");
+import { getPassword } from "@/api/password";
 
 export function useColumns() {
   const dataList = ref([]);
   const loading = ref(true);
   const select = ref("no");
+  const uname = ref("");
+  const category = ref("");
   const hideVal = ref("nohide");
-  const tableSize = ref("default");
+  const tableSize: Ref<"" | "large" | "default" | "small"> = ref("default");
   const paginationAlign = ref("right");
   const columns: TableColumnList = [
     {
@@ -37,11 +35,25 @@ export function useColumns() {
     }
   ];
 
+  const refreshData = () => {
+    loading.value = true;
+    getPassword(
+      pagination.currentPage,
+      pagination.pageSize,
+      uname,
+      category
+    ).then(res => {
+      pagination.total = res.total;
+      dataList.value = res.data;
+    });
+    loading.value = false;
+  };
+
   /** 分页配置 */
   const pagination = reactive<PaginationProps>({
     pageSize: 10,
     currentPage: 1,
-    pageSizes: [10, 15, 20],
+    pageSizes: [5, 10, 15, 50, 100],
     total: 0,
     align: "right",
     background: true,
@@ -66,20 +78,18 @@ export function useColumns() {
     // background: rgba()
   });
 
-  function onChange(val) {
-    pagination.size = val;
+  function onChange() {
+    refreshData();
   }
 
   function onSizeChange(val) {
-    console.log("onSizeChange", val);
+    pagination.size = val;
+    refreshData();
   }
 
   function onCurrentChange(val) {
-    loadingConfig.text = `正在加载第${val}页...`;
-    loading.value = true;
-    delay(600).then(() => {
-      loading.value = false;
-    });
+    pagination.currentPage = val;
+    refreshData();
   }
 
   watchEffect(() => {
@@ -87,21 +97,7 @@ export function useColumns() {
   });
 
   onMounted(() => {
-    delay(600).then(() => {
-      // const newList = [];
-      // Array.from({ length: 6 }).forEach(() => {
-      //   newList.push(clone(tableData, true));
-      // });
-      getPassword(pagination.currentPage, pagination.pageSize).then(res => {
-        pagination.total = res.total;
-        dataList.value = res.data;
-      });
-      // tableData.flat(Infinity).forEach((item, index) => {
-      //   dataList.value.push({ id: index, ...item });
-      // });
-      // pagination.total = dataList.value.length;
-      loading.value = false;
-    });
+    refreshData();
   });
 
   return {
@@ -114,6 +110,8 @@ export function useColumns() {
     pagination,
     loadingConfig,
     paginationAlign,
+    uname,
+    category,
     onChange,
     onSizeChange,
     onCurrentChange

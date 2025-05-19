@@ -1,12 +1,6 @@
-<script setup lang="tsx">
+<script setup lang="ts">
 import { useColumns } from "./columns";
-import {
-  addDialog,
-  closeDialog,
-  updateDialog,
-  closeAllDialog
-} from "@/components/ReDialog";
-import { TableConfig } from "./TableConfig";
+import { ref } from "vue";
 
 const {
   loading,
@@ -18,59 +12,78 @@ const {
   pagination,
   loadingConfig,
   paginationAlign,
+  uname,
+  category,
   onChange,
   onSizeChange,
   onCurrentChange
 } = useColumns();
 
-function onBaseClick() {
-  addDialog({
-    title: "基础用法",
-    contentRenderer: () => <TableConfig select={select} />
-  });
-}
+const dialogFormVisible = ref(false);
 </script>
 
 <template>
   <div>
-    <el-button type="primary" @click="onBaseClick">基础用法</el-button>
-    <el-space class="float-right mb-4">
-      <p class="text-sm">多选：</p>
-      <el-radio-group v-model="select" size="small">
-        <el-radio-button value="yes">是</el-radio-button>
-        <el-radio-button value="no">否</el-radio-button>
-      </el-radio-group>
-      <el-divider direction="vertical" />
-      <p class="text-sm">动态列：</p>
-      <el-radio-group v-model="hideVal" size="small">
-        <el-radio-button value="nohide">不隐藏</el-radio-button>
-        <el-radio-button value="hideDate">隐藏日期</el-radio-button>
-        <el-radio-button value="hideName">隐藏姓名</el-radio-button>
-        <el-radio-button value="hideAddress">隐藏地址</el-radio-button>
-      </el-radio-group>
-      <el-divider direction="vertical" />
-      <p class="text-sm">表格大小：</p>
-      <el-radio-group v-model="tableSize" size="small">
-        <el-radio-button value="large">large</el-radio-button>
-        <el-radio-button value="default">default</el-radio-button>
-        <el-radio-button value="small">small</el-radio-button>
-      </el-radio-group>
-      <el-divider direction="vertical" />
-      <p class="text-sm">分页大小：</p>
-      <el-radio-group v-model="pagination.size" size="small" @change="onChange">
-        <el-radio-button value="large">large</el-radio-button>
-        <el-radio-button value="default">default</el-radio-button>
-        <el-radio-button value="small">small</el-radio-button>
-      </el-radio-group>
-      <el-divider direction="vertical" />
-      <p class="text-sm">分页的对齐方式：</p>
-      <el-radio-group v-model="paginationAlign" size="small">
-        <el-radio-button value="right">right</el-radio-button>
-        <el-radio-button value="center">center</el-radio-button>
-        <el-radio-button value="left">left</el-radio-button>
-      </el-radio-group>
+    <el-space class="mb-4">
+      用户名:
+      <el-input
+        v-model="uname"
+        clearable
+        class="inline-input w-50"
+        @change="onChange"
+      />
     </el-space>
-
+    <el-button class="float-right" plain @click="dialogFormVisible = true">
+      表格设置
+    </el-button>
+    <!--弹窗-->
+    <el-dialog v-model="dialogFormVisible" title="表格设置" :modal="false">
+      <el-space class="float-right mb-4">
+        <p class="text-sm">多选：</p>
+        <el-radio-group v-model="select" size="small">
+          <el-radio-button value="yes">是</el-radio-button>
+          <el-radio-button value="no">否</el-radio-button>
+        </el-radio-group>
+        <el-divider direction="vertical" />
+        <!--todo 隐藏列支持表格内容动态   columns 根据columns动态生成     -->
+        <!--        <p class="text-sm">动态列：</p>
+                <el-radio-group v-model="hideVal" size="small">
+                  <el-radio-button value="nohide">不隐藏</el-radio-button>
+                  <el-radio-button value="hideDate">隐藏日期</el-radio-button>
+                  <el-radio-button value="hideName">隐藏姓名</el-radio-button>
+                  <el-radio-button value="hideAddress">隐藏地址</el-radio-button>
+                </el-radio-group>-->
+        <el-divider direction="vertical" />
+        <p class="text-sm">表格大小：</p>
+        <el-radio-group v-model="tableSize" size="small">
+          <el-radio-button value="large">large</el-radio-button>
+          <el-radio-button value="default">default</el-radio-button>
+          <el-radio-button value="small">small</el-radio-button>
+        </el-radio-group>
+        <el-divider direction="vertical" />
+        <p class="text-sm">分页大小：</p>
+        <el-radio-group v-model="pagination.size" size="small">
+          <el-radio-button value="large">large</el-radio-button>
+          <el-radio-button value="default">default</el-radio-button>
+          <el-radio-button value="small">small</el-radio-button>
+        </el-radio-group>
+        <el-divider direction="vertical" />
+        <p class="text-sm">分页的对齐方式：</p>
+        <el-radio-group v-model="paginationAlign" size="small">
+          <el-radio-button value="right">right</el-radio-button>
+          <el-radio-button value="center">center</el-radio-button>
+          <el-radio-button value="left">left</el-radio-button>
+        </el-radio-group>
+      </el-space>
+      <template #footer>
+        <div class="dialog-footer">
+          <!--          <el-button @click="dialogFormVisible = false">Cancel</el-button>-->
+          <el-button type="primary" @click="dialogFormVisible = false">
+            Confirm
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
     <pure-table
       border
       row-key="id"

@@ -98,7 +98,7 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?),
       "init_test".into(),
       "0".into(),
     ]
-      .map(|s| s.into()),
+    .map(|s| s.into()),
   );
   println!("{:?}", stmt.to_string());
   db.execute(stmt).await?;
@@ -135,10 +135,10 @@ from passwd e;
 
 fn build_passwd_sql() -> (String, Vec<String>) {
   let mut sql_str = "(?,?,?,?,?,?,?,?,?)".to_string();
-  fn get_values() -> Vec<String> {
+  fn get_values(num: i32) -> Vec<String> {
     vec![
-      "init_test_username".into(),
-      "init_test_password".into(),
+      (num.to_string() + "init_test_username").into(),
+      (num.to_string() + "init_test_password").into(),
       CATEGORY.into(),
       Uuid::new_v4().to_string(),
       chrono::Local::now().naive_local().to_string(),
@@ -148,10 +148,10 @@ fn build_passwd_sql() -> (String, Vec<String>) {
       "0".into(),
     ]
   }
-  let mut values = get_values();
-  for _ in 0..COUNT {
+  let mut values = get_values(0);
+  for i in 0..COUNT {
     sql_str += ",(?,?,?,?,?,?,?,?,?)";
-    values.append(&mut get_values())
+    values.append(&mut get_values(i + 1))
   }
   (sql_str, values)
 }

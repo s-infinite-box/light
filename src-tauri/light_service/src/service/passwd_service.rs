@@ -1,5 +1,9 @@
 use crate::entity::passwd::{ActiveModel, Column, Entity, Model};
-use sea_orm::{ActiveModelTrait, DatabaseConnection, DbErr, DeleteResult, EntityTrait, IntoActiveModel, PaginatorTrait, QueryOrder, Set};
+use sea_orm::QueryFilter;
+use sea_orm::{
+  ActiveModelTrait, ColumnTrait, DatabaseConnection, DbErr, DeleteResult, EntityTrait,
+  IntoActiveModel, PaginatorTrait, Set,
+};
 use serde_json::Value;
 use std::error::Error;
 use uuid::Uuid;
@@ -14,16 +18,27 @@ pub async fn page_passwd(
   db: &DatabaseConnection,
   current_page: u64,
   page_count: u64,
+  category: String,
+  username: String,
 ) -> Result<(Vec<Value>, u64), DbErr> {
+  // #[cfg(debug_assertions)]
+  println!(
+    "current_page: {}, page_count: {}, category: {}",
+    current_page, page_count, category
+  );
   // Setup paginator
   let paginator = Entity::find()
-      // .order_by_asc(Column::Id)
-      .into_json()
-      .paginate(db, page_count);
+    // 需要引入QueryFilter, 不然走std的filter
+    .filter(Column::Category.contains(&category))
+    .filter(Column::Username.contains(&username))
+    .into_json()
+    .paginate(db, page_count);
+  // 总数
   let num_pages = paginator.num_pages().await?;
-  
+
   // Fetch paginated posts
-  paginator.fetch_page(current_page - 1).await.map(|p| (p, num_pages))
+  let page_data = paginator.fetch_page(current_page - 1).await?;
+  Ok((page_data, num_pages))
 }
 
 /// 新增
@@ -78,15 +93,13 @@ mod test {
   }
 
   #[tokio::test]
-  async fn test_findall_passwd_success() {
-    
-  }
+  async fn test_findall_passwd_success() {}
   #[tokio::test]
   async fn test_page_passwd_success() {
     let db = &get_sqlite_conn().unwrap();
 
     // Act
-    let result = page_passwd(&db, 1, 1).await;
+    let result = page_passwd(&db, 1, 1, "".into(), "".into()).await;
     if result.is_err() {
       println!("{:?}", result.err().unwrap().to_string());
       panic!("{}", "test_page_passwd_success error")
@@ -94,7 +107,10 @@ mod test {
     // Assert
     let (data, num_pages) = result.unwrap();
     assert_eq!(data.len(), 1);
-    println!("page_passwd_success: {:?}", serde_json::to_string(&data).expect("json error"));
+    println!(
+      "page_passwd_success: {:?}",
+      serde_json::to_string(&data).expect("json error")
+    );
     println!("num_pages: {:?}", num_pages)
   }
 
