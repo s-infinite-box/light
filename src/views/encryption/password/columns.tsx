@@ -6,8 +6,7 @@ export function useColumns() {
   const dataList = ref([]);
   const loading = ref(true);
   const select = ref("no");
-  const uname = ref("");
-  const category = ref("");
+
   const hideVal = ref("nohide");
   const tableSize: Ref<"" | "large" | "default" | "small"> = ref("default");
   const paginationAlign = ref("right");
@@ -40,8 +39,7 @@ export function useColumns() {
     getPassword(
       pagination.currentPage,
       pagination.pageSize,
-      uname,
-      category
+      searchArgs
     ).then(res => {
       pagination.total = res.total;
       dataList.value = res.data;
@@ -58,6 +56,11 @@ export function useColumns() {
     align: "right",
     background: true,
     size: "default"
+  });
+
+  const searchArgs = reactive({
+    uname: "",
+    category: ""
   });
 
   /** 加载动画配置 */
