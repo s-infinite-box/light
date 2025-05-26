@@ -36,14 +36,12 @@ export function useColumns() {
 
   const refreshData = () => {
     loading.value = true;
-    getPassword(
-      pagination.currentPage,
-      pagination.pageSize,
-      searchArgs
-    ).then(res => {
-      pagination.total = res.total;
-      dataList.value = res.data;
-    });
+    getPassword(pagination.currentPage, pagination.pageSize, searchArgs).then(
+      res => {
+        pagination.total = res.total;
+        dataList.value = res.data;
+      }
+    );
     loading.value = false;
   };
 
