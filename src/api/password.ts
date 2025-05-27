@@ -30,14 +30,15 @@ export type getPasswordResult = {
 export const getPassword = (
   page: number,
   per_page: number,
-  searchArgs: { uname: string; category: string }
+  username: string,
+  category: string
 ): Promise<getPasswordResult> => {
   return http.request<getPasswordResult>("get", api_base_uri + "/passwd", {
     params: {
       page,
       per_page,
-      username: searchArgs.uname,
-      category: searchArgs.category
+      username,
+      category
     }
   });
 };

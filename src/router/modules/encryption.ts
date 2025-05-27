@@ -19,8 +19,8 @@ export default {
       }
     },
     {
-      path: "/table/high",
-      name: "PureTableHigh",
+      path: "/password/index",
+      name: "password-mgr",
       component: () => import("@/views/encryption/password/index.vue"),
       meta: {
         title: "密码管理"

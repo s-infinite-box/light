@@ -32,7 +32,9 @@ axum = { version = "0.8" }
 # light_common
 light_common = { path = "../light_common" }
 light_macro = { path = "../light_macro" }
-light_migration = { path = "../light_migration" }   # 数据迁移，启动时更新数据库
+light_migration = { path = "../light_migration" }
+tracing-subscriber = "0.3.19"
+tracing = "0.1.41"   # 数据迁移，启动时更新数据库
 
 [dev-dependencies]
 tokio-test = "*"

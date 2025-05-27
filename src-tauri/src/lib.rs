@@ -20,18 +20,15 @@ pub fn run() {
     }))
     .setup(|app| {
       //  初始化菜单
-      light::init_menu(app)?;
+      light::init_menu(app).expect("初始化菜单失败");
       //  初始化核心对象
       tauri::async_runtime::block_on(async move {
         light::resolve_setup(app).await;
       });
       //  启动web服务
       tauri::async_runtime::spawn(async move {
-        let rlt = light_service::start().await;
-        #[cfg(debug_assertions)]
-        println!("{rlt:?}")
+        light_service::start().await;
       });
-      // let _ = light_service::start();
       Ok(())
     })
     // 注册rust方法到前端

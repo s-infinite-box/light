@@ -1,12 +1,14 @@
-import { ref, onMounted, reactive, watchEffect, type Ref } from "vue";
-import type { PaginationProps, LoadingConfig, Align } from "@pureadmin/table";
+import { onMounted, reactive, ref, type Ref, watchEffect } from "vue";
+import type { Align, LoadingConfig, PaginationProps } from "@pureadmin/table";
 import { getPassword } from "@/api/password";
+import { message } from "@/utils/message";
 
 export function useColumns() {
   const dataList = ref([]);
   const loading = ref(true);
-  const select = ref("no");
-
+  const username = ref("");
+  const select = ref("yes");
+  const category = ref("");
   const hideVal = ref("nohide");
   const tableSize: Ref<"" | "large" | "default" | "small"> = ref("default");
   const paginationAlign = ref("right");
@@ -34,17 +36,6 @@ export function useColumns() {
     }
   ];
 
-  const refreshData = () => {
-    loading.value = true;
-    getPassword(pagination.currentPage, pagination.pageSize, searchArgs).then(
-      res => {
-        pagination.total = res.total;
-        dataList.value = res.data;
-      }
-    );
-    loading.value = false;
-  };
-
   /** 分页配置 */
   const pagination = reactive<PaginationProps>({
     pageSize: 10,
@@ -54,11 +45,6 @@ export function useColumns() {
     align: "right",
     background: true,
     size: "default"
-  });
-
-  const searchArgs = reactive({
-    uname: "",
-    category: ""
   });
 
   /** 加载动画配置 */
@@ -80,17 +66,32 @@ export function useColumns() {
   });
 
   function onChange() {
-    refreshData();
+    loading.value = true;
+    getPassword(
+      pagination.currentPage,
+      pagination.pageSize,
+      username.value,
+      category.value
+    )
+      .then(res => {
+        pagination.total = res.total;
+        dataList.value = res.data;
+      })
+      .catch(err => {
+        message("查询失败，稍后再试", { type: "error" });
+        console.error(err);
+      });
+    loading.value = false;
   }
 
   function onSizeChange(val) {
     pagination.size = val;
-    refreshData();
+    onChange();
   }
 
   function onCurrentChange(val) {
     pagination.currentPage = val;
-    refreshData();
+    onChange();
   }
 
   watchEffect(() => {
@@ -98,7 +99,7 @@ export function useColumns() {
   });
 
   onMounted(() => {
-    refreshData();
+    onChange();
   });
 
   return {
@@ -111,8 +112,8 @@ export function useColumns() {
     pagination,
     loadingConfig,
     paginationAlign,
-    // uname,
-    // category,
+    username,
+    category,
     onChange,
     onSizeChange,
     onCurrentChange

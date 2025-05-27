@@ -21,7 +21,7 @@ pub async fn page_passwd(
   category: String,
   username: String,
 ) -> Result<(Vec<Value>, u64), DbErr> {
-  // #[cfg(debug_assertions)]
+  #[cfg(debug_assertions)]
   println!(
     "current_page: {}, page_count: {}, category: {}",
     current_page, page_count, category
