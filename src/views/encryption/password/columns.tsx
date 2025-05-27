@@ -111,8 +111,8 @@ export function useColumns() {
     pagination,
     loadingConfig,
     paginationAlign,
-    uname,
-    category,
+    // uname,
+    // category,
     onChange,
     onSizeChange,
     onCurrentChange

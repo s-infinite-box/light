@@ -12,8 +12,8 @@ const {
   pagination,
   loadingConfig,
   paginationAlign,
-  uname,
-  category,
+  // uname,
+  // category,
   onChange,
   onSizeChange,
   onCurrentChange
@@ -26,12 +26,7 @@ const dialogFormVisible = ref(false);
   <div>
     <el-space class="mb-4">
       用户名:
-      <el-input
-        v-model="uname"
-        clearable
-        class="inline-input w-50"
-        @change="onChange"
-      />
+      <el-input clearable class="inline-input w-50" @change="onChange" />
     </el-space>
     <el-button class="float-right" plain @click="dialogFormVisible = true">
       表格设置

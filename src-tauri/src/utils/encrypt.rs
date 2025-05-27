@@ -11,7 +11,10 @@ use std::path::PathBuf;
 use std::{env, fs};
 
 const NONCE_LENGTH: usize = 12;
+#[cfg(target_os = "linux")]
 pub static PPHOME_PATH: &str = "/root/p/pphome";
+#[cfg(target_os = "windows")]
+pub static PPHOME_PATH: &str = "p:\\pphome";
 pub static PPHOME_PATH_ENV: &str = "p_dir";
 pub static KEYFILE: &str = ".encryption_key";
 fn pphome_home_dir() -> Result<PathBuf> {
