@@ -1,4 +1,4 @@
-use super::PageData;
+use super::{PageData, PageParams};
 use crate::service::passwd_service::page_passwd;
 use axum::{
   extract::{Query, State},
@@ -10,20 +10,19 @@ use serde_json::Value;
 
 #[derive(Deserialize)]
 pub struct PagePasswordParams {
-  page: Option<u64>,
-  per_page: Option<u64>,
   category: Option<String>,
   username: Option<String>,
 }
 
 pub async fn page_password(
   db: State<DatabaseConnection>,
+  Query(page): Query<PageParams>,
   Query(params): Query<PagePasswordParams>,
 ) -> Result<(StatusCode, PageData<Vec<Value>>), (StatusCode, String)> {
   let (result, total) = page_passwd(
     &db,
-    params.page.unwrap_or(1),
-    params.per_page.unwrap_or(10),
+    page.page.unwrap_or(1),
+    page.per_page.unwrap_or(10),
     params.category.unwrap_or("".into()),
     params.username.unwrap_or("".into()),
   )
