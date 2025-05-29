@@ -1,6 +1,7 @@
 use cmds::*;
 use core::light;
 use tauri::{AppHandle, Manager};
+use tracing::debug;
 
 pub mod cmds;
 pub mod core;
@@ -12,12 +13,32 @@ pub mod utils;
 pub fn run() {
   let builder = tauri::Builder::default();
   //  devtools
+  // #[cfg(debug_assertions)]
+  // let builder = builder.plugin(tauri_plugin_devtools::init());
+  #[cfg(not(debug_assertions))]
+  let level = tracing::Level::INFO;
   #[cfg(debug_assertions)]
-  let builder = builder.plugin(tauri_plugin_devtools::init());
+  let level = tracing::Level::INFO;
+  tracing_subscriber::fmt()
+    .with_max_level(level)
+    .with_test_writer()
+    .init();
+
+  //  任何panic后，退出程序
+  let default_panic = std::panic::take_hook();
+  std::panic::set_hook(Box::new(move |info| {
+    default_panic(info);
+    debug!("程序异常退出");
+    std::process::exit(1);
+  }));
+
   builder
-    .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-      let _ = show_window(app);
-    }))
+    .plugin(
+      //  单例进程
+      tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        let _ = show_window(app);
+      }),
+    )
     .setup(|app| {
       //  初始化菜单
       light::init_menu(app).expect("初始化菜单失败");

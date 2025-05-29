@@ -1,12 +1,12 @@
 import { getPluginsList } from "./build/plugins";
-import { include, exclude } from "./build/optimize";
-import { type UserConfigExport, type ConfigEnv, loadEnv } from "vite";
+import { exclude, include } from "./build/optimize";
+import { type ConfigEnv, loadEnv, type UserConfigExport } from "vite";
 import {
-  root,
+  __APP_INFO__,
   alias,
-  wrapperEnv,
   pathResolve,
-  __APP_INFO__
+  root,
+  wrapperEnv
 } from "./build/utils";
 
 export default ({ mode }: ConfigEnv): UserConfigExport => {
@@ -38,8 +38,7 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
         clientFiles: ["./index.html", "./src/{views,components}/*"]
       },
       // Tauri 工作于固定端口，如果端口不可用则报错
-      strictPort: true
-      // strictPort: false
+      strictPort: false
     },
     plugins: getPluginsList(VITE_CDN, VITE_COMPRESSION),
     // https://cn.vitejs.dev/config/dep-optimization-options.html#dep-optimization-options

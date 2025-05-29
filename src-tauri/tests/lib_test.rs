@@ -1,3 +1,4 @@
+use tauri::ipc::private::tracing::info;
 use light_tauri_lib::utils::encrypt;
 /// 集成测试目录 与src同级
 
@@ -5,7 +6,7 @@ use light_tauri_lib::utils::encrypt;
 fn get_encryption_key() {
   let encryption_key = encrypt::get_encryption_key();
   assert!(encryption_key.is_ok());
-  log::info!("{:?}", encryption_key)
+  info!("{:?}", encryption_key)
 }
 
 // 测试

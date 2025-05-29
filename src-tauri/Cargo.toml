@@ -55,7 +55,6 @@ light_service = { path = "light_service" }      # 核心服务，web服务器，
 
 serde_json = "1"
 serde = { version = "1.0", features = ["derive"] }
-log = "0.4"
 anyhow = "1" # 错误处理
 getrandom = "0.3" # 系统随机数包装接口
 aes-gcm = { version = "0", features = ["std"] } # aes 加密
@@ -73,3 +72,6 @@ custom-protocol = ["tauri/custom-protocol"]
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = "2"
+
+tracing-subscriber = "0.3.19"
+tracing = "0.1.41"

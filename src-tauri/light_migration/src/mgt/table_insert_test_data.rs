@@ -2,8 +2,8 @@ use crate::mgt::table_create_dict_202504021::Dict;
 use crate::mgt::table_create_passwd_202504021::Passwd;
 use crate::mgt::table_create_passwd_tag_202504021::PasswdTag;
 use sea_orm_migration::prelude::*;
-use sea_orm_migration::sea_orm::Statement;
 use sea_orm_migration::sea_orm::prelude::Uuid;
+use sea_orm_migration::sea_orm::Statement;
 
 pub const COUNT: i32 = 10;
 pub const CATEGORY: &'static str = "init_test_category";
@@ -31,7 +31,6 @@ impl MigrationTrait for Migration {
   }
 }
 
-// todo 学习下为什么需要 <'_>
 // 使用 <'_> 是为了满足 Rust 的借用检查器的需求，确保引用在使用期间是有效的，同时又不必显式地命名生命周期。
 pub async fn reset_init_test_data(manager: &SchemaManager<'_>) -> Result<(), DbErr> {
   // todo sqlite 不支持truncate，添加其他实现
