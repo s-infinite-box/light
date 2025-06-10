@@ -15,6 +15,12 @@ pub async fn start() {
   // Create the router
   let router = Router::new()
     .route("/passwd", get(page_password))
+    .fallback(async |uri: axum::http::Uri| {
+      (
+        axum::http::StatusCode::NOT_FOUND,
+        format!("404 NOT FOUND, URI: {}", uri),
+      )
+    })
     .with_state(conn);
 
   // Start server

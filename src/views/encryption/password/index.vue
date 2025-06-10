@@ -86,7 +86,11 @@ function createPasswd() {
         style="width: 240px"
       >
         <el-option
-          v-for="item in [ref(1), ref(2)]"
+          v-for="item in [
+            ref('init_test_category'),
+            ref('init_test_category1'),
+            ref('init_test_category2')
+          ]"
           :key="item.value"
           :value="item.value"
         />

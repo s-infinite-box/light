@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tauri dev",
     "web:dev": "vite dev",
-    "web:build": "rimraf dist && NODE_OPTIONS=--max-old-space-size=8192 vite build",
+    "web:build": "rimraf dist && vite build",
     "build": "tauri build",
     "serve": "pnpm dev",
     "icon": "tauri icon public/app-icon.png",
