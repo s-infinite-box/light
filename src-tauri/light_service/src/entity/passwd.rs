@@ -2,6 +2,7 @@
 
 use light_common::constants::HOSTNAME;
 use light_macro::DeriveLightModel;
+use sea_orm::{NotSet, Set};
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
 use serde::{Deserialize, Serialize};
@@ -97,10 +98,28 @@ impl ActiveModelBehavior for ActiveModel {
   }
 
   /// Will be called before `ActiveModel::insert`, `ActiveModel::update`, and `ActiveModel::save`
-  async fn before_save<C>(self, db: &C, insert: bool) -> Result<Self, DbErr>
+  async fn before_save<C>(mut self, db: &C, insert: bool) -> Result<Self, DbErr>
   where
     C: ConnectionTrait,
   {
+    if let NotSet = self.updated_date {
+      self.updated_date = Set(chrono::Local::now().naive_local());
+    }
+    if let NotSet = self.updated_by {
+      self.updated_by = Set(HOSTNAME.clone());
+    }
+    if insert {
+      if let NotSet = self.created_date {
+        self.created_date = Set(chrono::Local::now().naive_local());
+      }
+      if let NotSet = self.created_by {
+        self.created_by = Set(HOSTNAME.clone());
+      }
+      if let NotSet = self.id {
+        self.id = Set(Uuid::new_v4());
+      }
+    }
+
     println!("!!!before_save, ActiveModelTrait: {:?}", self);
     Ok(self)
   }

@@ -18,21 +18,24 @@ pub async fn page_passwd(
   db: &DatabaseConnection,
   current_page: u64,
   page_count: u64,
-  category: String,
+  category: Option<Vec<String>>,
   username: String,
 ) -> Result<(Vec<Value>, u64), DbErr> {
   #[cfg(debug_assertions)]
   println!(
-    "current_page: {}, page_count: {}, category: {}",
+    "current_page: {}, page_count: {}, category: {:?}",
     current_page, page_count, category
   );
+
+  let mut select = Entity::find();
+  if let Some(category) = category {
+    select = select.filter(Column::Category.is_in(&category));
+  }
+  if !username.is_empty() {
+    select = select.filter(Column::Username.contains(username));
+  }
   // Setup paginator
-  let paginator = Entity::find()
-    // 需要引入QueryFilter, 不然走std的filter
-    .filter(Column::Category.contains(&category))
-    .filter(Column::Username.contains(&username))
-    .into_json()
-    .paginate(db, page_count);
+  let paginator = select.into_json().paginate(db, page_count);
   // 总数
   let num_pages = paginator.num_pages().await?;
 
@@ -79,6 +82,8 @@ pub async fn delete_passwd(
 
 #[cfg(test)]
 mod test {
+  use chrono::NaiveDateTime;
+  use sea_orm::NotSet;
   use super::*;
   use crate::entity::passwd::{InsertModel, UpdateModel};
   use light_common::conf::get_sqlite_conn;
@@ -99,7 +104,7 @@ mod test {
     let db = &get_sqlite_conn().unwrap();
 
     // Act
-    let result = page_passwd(&db, 1, 1, "".into(), "".into()).await;
+    let result = page_passwd(&db, 1, 1, None, "".into()).await;
     if result.is_err() {
       println!("{:?}", result.err().unwrap().to_string());
       panic!("{}", "test_page_passwd_success error")
@@ -136,8 +141,9 @@ mod test {
       password: Set("123456".to_owned()),
       category: Set(Some("test".to_owned())),
       id: Set(uuid),
-      created_date: Set(chrono::Local::now().naive_local()),
-      created_by: Set("admin".to_string()),
+      // created_date: Set(chrono::Local::now().naive_local()),
+      created_date: NotSet::<NaiveDateTime>,
+      created_by: NotSet::<String>,
       updated_date: Set(chrono::Local::now().naive_local()),
       updated_by: Set("admin".to_string()),
       is_delete: Set(0),

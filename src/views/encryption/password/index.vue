@@ -35,7 +35,7 @@ function createPasswd() {
     props: {
       // 赋默认值
       formInline: {
-        user: "菜虚鲲",
+        user: "pp",
         region: "浙江"
       }
     },
@@ -59,6 +59,7 @@ function createPasswd() {
 
 <template>
   <div>
+    <!-- 条件查询 -->
     <el-space wrap>
       用户名
       <el-input
@@ -69,20 +70,34 @@ function createPasswd() {
         @change="onChange"
       />
       分类
-      <el-input
+      <el-select
         v-model="category"
-        clearable
-        placeholder="请输入分类"
-        class="inline-input w-50"
-        @change="onChange"
-      />
+        multiple
+        filterable
+        remote
+        reserve-keyword
+        placeholder="Please enter a keyword"
+        :remote-method="
+          () => {
+            console.log('remote');
+          }
+        "
+        :loading="loading"
+        style="width: 240px"
+      >
+        <el-option
+          v-for="item in [ref(1), ref(2)]"
+          :key="item.value"
+          :value="item.value"
+        />
+      </el-select>
       <el-button @click="onChange">
         <el-icon>
           <Search />
         </el-icon>
       </el-button>
     </el-space>
-
+    <!--弹窗 新增密码、表格设置 -->
     <el-space class="float-right" wrap>
       <el-button @click="createPasswd">
         <el-icon>
@@ -95,7 +110,7 @@ function createPasswd() {
         </el-icon>
       </el-button>
     </el-space>
-    <!--弹窗-->
+    <!--表格设置组件  -->
     <el-dialog v-model="dialogFormVisible" title="表格设置" :modal="false">
       <el-space wrap>
         <p class="text-sm">

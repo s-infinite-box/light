@@ -10,7 +10,7 @@ use serde_json::Value;
 
 #[derive(Deserialize)]
 pub struct PagePasswordParams {
-  category: Option<String>,
+  category: Option<Vec<String>>,
   username: Option<String>,
 }
 
@@ -23,7 +23,7 @@ pub async fn page_password(
     &db,
     page.page.unwrap_or(1),
     page.per_page.unwrap_or(10),
-    params.category.unwrap_or("".into()),
+    params.category,
     params.username.unwrap_or("".into()),
   )
   .await

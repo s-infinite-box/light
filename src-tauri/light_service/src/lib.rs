@@ -12,8 +12,6 @@ pub async fn start() {
 
   info!("Starting server");
 
-  panic!("panic");
-
   // Create the router
   let router = Router::new()
     .route("/passwd", get(page_password))

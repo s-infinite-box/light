@@ -18,7 +18,7 @@ pub fn run() {
   #[cfg(not(debug_assertions))]
   let level = tracing::Level::INFO;
   #[cfg(debug_assertions)]
-  let level = tracing::Level::INFO;
+  let level = tracing::Level::DEBUG;
   tracing_subscriber::fmt()
     .with_max_level(level)
     .with_test_writer()

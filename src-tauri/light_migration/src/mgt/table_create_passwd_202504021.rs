@@ -1,10 +1,12 @@
 use sea_orm_migration::prelude::*;
+
 pub struct Migration;
 impl MigrationName for Migration {
   fn name(&self) -> &str {
     "table_create_passwd_202504021" // Make sure this matches with the file name
   }
 }
+
 
 #[derive(Iden)]
 pub enum Passwd {
@@ -39,13 +41,13 @@ impl MigrationTrait for Migration {
           .table(Passwd::Table)
           .if_not_exists()
           // 表字段
-          .col(ColumnDef::new(Passwd::Username).string())
-          .col(ColumnDef::new(Passwd::Password).string().not_null())
-          .col(ColumnDef::new(Passwd::Category).string())
-          // 公共字段
-          .col(ColumnDef::new(Passwd::Id).uuid().not_null().primary_key())
-          .col(ColumnDef::new(Passwd::CreatedDate).date_time().not_null())
-          .col(ColumnDef::new(Passwd::CreatedBy).string().not_null())
+          .col(ColumnDef::new(Passwd::Username).string().comment("用户名"))
+          .col(ColumnDef::new(Passwd::Password).string().not_null().comment("密码"))
+          .col(ColumnDef::new(Passwd::Category).string().not_null().comment("分类信息ID"))
+          // 公共字段 todo 抽象到公共枚举
+          .col(ColumnDef::new(Passwd::Id).uuid().not_null().primary_key().comment("主键"))
+          .col(ColumnDef::new(Passwd::CreatedDate).date_time().not_null().comment("创建时间"))
+          .col(ColumnDef::new(Passwd::CreatedBy).string().not_null().comment("创建操作所在主机"))
           .col(ColumnDef::new(Passwd::UpdatedDate).date_time().not_null())
           .col(ColumnDef::new(Passwd::UpdatedBy).string().not_null())
           .col(ColumnDef::new(Passwd::IsDelete).integer().not_null())

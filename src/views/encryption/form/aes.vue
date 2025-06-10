@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref} from "vue";
+import { ref } from "vue";
 // https://plus-pro-components.com/components/form.html
 import "plus-pro-components/es/components/form/style/css";
 import {
@@ -7,22 +7,18 @@ import {
   type FieldValues,
   PlusForm
 } from "plus-pro-components";
-import {
-  encryptRust,
-  decryptRust,
-} from "@/api/rust";
-
+import { encryptRust, decryptRust } from "@/api/rust";
 
 const state = ref<FieldValues>({
-  status: '0',
-  name: '',
+  status: "0",
+  name: "",
   rate: 4,
   progress: 100,
   switch: true,
   time: new Date().toString(),
-  endTime: [],
+  endTime: []
   // img: 'https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg'
-})
+});
 
 const rules = {
   name: [
@@ -43,9 +39,9 @@ const columns: PlusColumn[] = [
     // tooltip: "待处理内容"
   },
   {
-    label: '结果',
-    prop: 'rlt',
-    valueType: 'input',
+    label: "结果",
+    prop: "rlt",
+    valueType: "input"
   }
 ];
 /**
@@ -57,19 +53,21 @@ const handleChange = (values: FieldValues, prop: PlusColumn) => {
 };
 const encrypt = () => {
   encryptRust(state.value.content + "")
-    .then((message) => {
-      state.value.rlt = message
-    }).catch((error) => {
-    state.value.rlt = error
-  })
+    .then(message => {
+      state.value.rlt = message;
+    })
+    .catch(error => {
+      state.value.rlt = error;
+    });
 };
 const decrypt = () => {
   decryptRust(state.value.content + "")
-    .then((message) => {
-      state.value.rlt = message
-    }).catch((error) => {
-    state.value.rlt = error
-  })
+    .then(message => {
+      state.value.rlt = message;
+    })
+    .catch(error => {
+      state.value.rlt = error;
+    });
 };
 </script>
 
@@ -88,6 +86,4 @@ const decrypt = () => {
       </div>
     </template>
   </PlusForm>
-
-
 </template>

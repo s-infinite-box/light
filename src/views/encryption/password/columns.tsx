@@ -3,12 +3,25 @@ import type { Align, LoadingConfig, PaginationProps } from "@pureadmin/table";
 import { getPassword } from "@/api/password";
 import { message } from "@/utils/message";
 
+export function buildCategory() {
+  const categoryList = ref([]);
+
+  function onChange() {
+
+  }
+
+  return {
+    categoryList,
+    onChange
+  };
+}
+
 export function useColumns() {
   const dataList = ref([]);
   const loading = ref(true);
   const username = ref("");
   const select = ref("yes");
-  const category = ref("");
+  const category: Ref<string[]> = ref([]);
   const hideVal = ref("nohide");
   const tableSize: Ref<"" | "large" | "default" | "small"> = ref("default");
   const paginationAlign = ref("right");
