@@ -1,7 +1,6 @@
 use crate::utils::error;
 use once_cell::sync::OnceCell;
-use parking_lot::RwLock;
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 use tauri::menu::{MenuBuilder, MenuId, MenuItemBuilder, SubmenuBuilder};
 use tauri::{App, AppHandle, Emitter, Manager};
 
@@ -28,7 +27,8 @@ impl Light {
 
   pub fn init(&self, app_handle: &AppHandle) {
     let mut handle = self.app_handle.write();
-    *handle = Some(app_handle.clone());
+    let mut guard = handle.expect("app_handle is None");
+    *guard = Some(app_handle.clone());
     //  sqlite初始化失败处理
     // *(self.db_conn.write()) = Some(db_conn);
   }
@@ -39,6 +39,7 @@ impl Light {
 }
 
 pub async fn resolve_setup(app: &mut App) {
+  #[cfg(not(debug_assertions))]
   error::redirect_panic_to_log();
   //  初始化版本号
   VERSION.get_or_init(|| app.package_info().version.to_string().clone());

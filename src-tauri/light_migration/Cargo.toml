@@ -1,7 +1,7 @@
 [package]
 name = "light_migration"
-version = "0.1.0"
-edition = "2024"
+version = { workspace = true }
+edition = { workspace = true }
 publish = false
 
 [lib]
@@ -12,21 +12,17 @@ path = "src/lib.rs"
 # 本地create，抽象公共代码，避免重复编写
 light_common = { path = "../light_common" }
 
-# 异步框架
-async-std = "1"
-log = "0.4"
-chrono = "0.4.40"
-# 数据库表操作
+tokio = {workspace = true}
+chrono = {workspace = true}
+# 数据库migration
 sea-orm-migration = { version = "1", features = [
-    "runtime-async-std",
+    "runtime-tokio",
     "sqlx-sqlite",
     "with-uuid",
     "with-chrono",
 ] }
-# 实体类操作
+
+# 在自己的main函数中执行cli
 sea-orm-cli = { version = "1"}
-# 读取.env配置
-#clap_derive = "4"
-#clap = { version = "4.5.35", features = ["derive"] }
-tokio = {version = "1", features = ["macros", "rt-multi-thread"]}
-uuid = { version = "1", features = ["v4"] }
+
+#uuid = {workspace = true}

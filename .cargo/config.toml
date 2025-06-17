@@ -5,10 +5,6 @@
 incremental = true            # 是否开启增量编译
 
 [alias]     # command aliases
-b = "build"
-c = "check"
-t = "test"
-r = "run"
 rr = "run --release"
 [env]
 # Set ENV_VAR_NAME=value for any process run by Cargo

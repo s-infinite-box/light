@@ -1,4 +1,3 @@
-use crate::sea_query;
 use sea_orm_migration::prelude::Iden;
 
 pub mod table_create_dict_202504021;

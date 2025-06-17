@@ -8,7 +8,7 @@ use sea_orm_migration::MigratorTrait;
 ## 在 **[`light_migration::build_generate_command()`]** 方法修改相关参数
 ## 在 **[`get_entity_path()`]** 方法修改实体类生成路径
 */
-#[async_std::main]
+#[tokio::main]
 async fn main() {
   // 重新生成数据
   // **注意会清空所有表数据**

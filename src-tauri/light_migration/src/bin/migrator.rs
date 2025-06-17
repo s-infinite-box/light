@@ -2,7 +2,7 @@ use light_common::conf::get_sqlite_conn;
 use light_migration::Migrator;
 use sea_orm_migration::MigratorTrait;
 
-#[async_std::main]
+#[tokio::main]
 async fn main() {
   // 数据库表重置
   let conn = get_sqlite_conn().expect("get db conn error");

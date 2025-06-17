@@ -1,40 +1,31 @@
 [package]
 name = "light_service"
-version = "0.1.0"
-edition = "2024"
+version = { workspace = true }
+edition = { workspace = true }
 
 [lib]
 name = "light_service"
 path = "src/lib.rs"
 
 [dependencies]
-sea-orm = { version = "1", features = [
-    "sqlx-sqlite",
-    "debug-print",
-    "runtime-tokio-rustls",
-    "macros", #  procedural macros for your convenience
-    "with-json", # support serde-json types
-    "with-uuid",
-    "with-chrono",
-] }
-serde_json = "1"
-serde = { version = "1.0", features = ["derive"] }
-log = "0.4"
-chrono = { version = "0.4", features = ["serde"] }
+sea-orm = { workspace = true }
+serde_json =  { workspace = true }
+serde = { workspace = true }
+chrono = { workspace = true }
 # 错误处理
-anyhow = "1"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-uuid = { version = "1", features = ["v4"] }
+anyhow = { workspace = true }
+tokio =  { workspace = true }
+uuid =  { workspace = true }
 # rocket
-axum = { version = "0.8" }
+axum = { workspace = true }
+tracing-subscriber =  { workspace = true }
+tracing =  { workspace = true }
 
 ### 本地create
 # light_common
 light_common = { path = "../light_common" }
 light_macro = { path = "../light_macro" }
 light_migration = { path = "../light_migration" }
-tracing-subscriber = "0.3.19"
-tracing = "0.1.41"   # 数据迁移，启动时更新数据库
 
 [dev-dependencies]
 tokio-test = "*"
