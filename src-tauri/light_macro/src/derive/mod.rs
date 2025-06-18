@@ -81,7 +81,7 @@ fn derive_expand_model(
 
     impl #s_name {
       pub fn new(){
-          println!("hi, derive macro!! ")
+          println!("hi, derive macro!! this is 1")
       }
     }
   ))
