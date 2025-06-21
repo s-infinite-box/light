@@ -11,8 +11,18 @@ pub struct Model {
   pub is_delete: i32,
 }
 
+pub struct TestStc {
+  pub name: Option<String>,
+}
+
+impl TestStc {
+  pub fn new() -> Self {
+    Self { name: None }
+  }
+}
+
 #[test]
 fn test_init_id() {
-  InsertModel::new();
-  UpdateModel::new()
+  let tmp_m = TmpModel::new();
+  println!()
 }

@@ -1,25 +1,17 @@
 [package]
 name = "light_macro"
-version = "0.1.0"
-edition = "2024"
+version = { workspace = true }
+edition = { workspace = true }
 
 [lib]
 proc-macro = true
 
 [dependencies]
-syn = "2"
-proc-macro2 = "1"
-quote = "1"
-uuid = "1"
-sea-orm = { version = "1", features = [
-    "sqlx-sqlite",
-    "debug-print",
-    "runtime-tokio-rustls",
-    "macros", #  procedural macros for your convenience
-    "with-json", # support serde-json types
-    "with-uuid",
-    "with-chrono",
-] }
-serde_json = "1"
-serde = { version = "1.0", features = ["derive"] }
+syn = { workspace = true }
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+uuid = { workspace = true }
+sea-orm = { workspace = true }
+serde_json = { workspace = true }
+serde = { workspace = true }
 

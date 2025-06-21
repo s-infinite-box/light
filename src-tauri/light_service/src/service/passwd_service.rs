@@ -82,12 +82,11 @@ pub async fn delete_passwd(
 
 #[cfg(test)]
 mod test {
-  use chrono::NaiveDateTime;
-  use sea_orm::NotSet;
   use super::*;
-  use crate::entity::passwd::{InsertModel, UpdateModel};
+  use chrono::NaiveDateTime;
   use light_common::conf::get_sqlite_conn;
   use light_macro::init_id;
+  use sea_orm::NotSet;
   use serde_json::json;
 
   macro_rules! aw {
@@ -268,20 +267,5 @@ mod test {
     init_id! { Model:id }
     model.init_id();
     println!("model: {:?}", model.id);
-    InsertModel::new();
-    let insert_model = InsertModel {
-      username: Default::default(),
-      password: Default::default(),
-      category: Default::default(),
-    };
-    let update_model = UpdateModel {
-      username: Default::default(),
-      password: Default::default(),
-      category: Default::default(),
-      id: Default::default(),
-      created_date: Default::default(),
-      created_by: Default::default(),
-      is_delete: Default::default(),
-    };
   }
 }

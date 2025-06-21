@@ -68,7 +68,16 @@ sea-orm = { version = "1", features = [
     "with-chrono",
 ] }
 
+# macro
+syn = "2"
+proc-macro2 = "1"
+quote = "1"
+
 # 读取.env配置
 #clap_derive = "4"
 #clap = { version = "4.5.35", features = ["derive"] }
 
+# kit
+dirs = "6"
+systemstat = "0.2.4"
+hostname = "^0.4"
