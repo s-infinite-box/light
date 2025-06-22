@@ -265,7 +265,6 @@ mod test {
     println!("aaa: {:?}", model.id);
     let mut model = Model::try_from(model).expect("");
     init_id! { Model:id }
-    model.init_id();
     println!("model: {:?}", model.id);
   }
 }

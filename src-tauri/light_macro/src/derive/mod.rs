@@ -44,10 +44,12 @@ pub fn expand_light_model(ident: Ident, data: Data) -> syn::Result<proc_macro2::
 /// - s_name 新结构体名称
 fn expand_model(fields: IntoIter<Field>) -> syn::Result<proc_macro2::TokenStream> {
   // 过滤掉INSERT_COLUMN中的字段
-  let insert_fields = fields
+  let insert_fields: Vec<Ident> = fields
     .clone()
     .filter(|field| !INSERT_COLUMN.contains(&field.clone().ident.unwrap().to_string().as_str()))
-    .into_iter();
+    .into_iter()
+    .map(|f| format_ident!("{}", f.ident.unwrap().to_string()))
+    .collect();
   // 字段名
   let field: Vec<Ident> = fields
     .clone()
@@ -75,6 +77,26 @@ fn expand_model(fields: IntoIter<Field>) -> syn::Result<proc_macro2::TokenStream
             #field: None
           ),*
         }
+      }
+
+      pub fn new_insert_model(#(#insert_fields: #ty),*) -> Self {
+        let mut insert_model = TmpModel::new();
+        #(
+          insert_model.#insert_fields = Some(#insert_fields);
+        )*
+        insert_model
+      }
+
+      pub fn into_active_model(self) -> ActiveModel {
+        let mut active_model = ActiveModel {
+                    #(#field: sea_orm::ActiveValue::NotSet),*
+                };
+        #(
+          if let Some(t) = self.#field{
+            active_model.#field = Set(t);
+          }
+        )*
+        active_model
       }
     }
 

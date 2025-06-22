@@ -53,9 +53,6 @@ impl PrimaryKeyTrait for PrimaryKey {
   }
 }
 
-#[derive(Copy, Clone, Debug, EnumIter)]
-pub enum Relation {}
-
 impl ColumnTrait for Column {
   type EntityName = Entity;
   fn def(&self) -> ColumnDef {
@@ -72,7 +69,8 @@ impl ColumnTrait for Column {
     }
   }
 }
-
+#[derive(Copy, Clone, Debug, EnumIter)]
+pub enum Relation {}
 impl RelationTrait for Relation {
   fn def(&self) -> RelationDef {
     panic!("No RelationDef")
