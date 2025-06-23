@@ -89,8 +89,8 @@ fn expand_model(fields: IntoIter<Field>) -> syn::Result<proc_macro2::TokenStream
 
       pub fn into_active_model(self) -> ActiveModel {
         let mut active_model = ActiveModel {
-                    #(#field: sea_orm::ActiveValue::NotSet),*
-                };
+            #(#field: sea_orm::ActiveValue::NotSet),*
+        };
         #(
           if let Some(t) = self.#field{
             active_model.#field = Set(t);
