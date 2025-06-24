@@ -159,6 +159,7 @@ fn expand_model(
       where
         C: ConnectionTrait,
       {
+        println!("###before_delete, model: {:?}", self);
         Ok(self)
       }
 
@@ -166,6 +167,7 @@ fn expand_model(
       where
         C: ConnectionTrait,
       {
+        println!("###after_delete, model: {:?}", self);
         Ok(self)
       }
     }
@@ -175,11 +177,11 @@ fn expand_model(
 
 fn filte_field(fields: &IntoIter<Field>, filte_arr: &[&str]) -> Vec<Ident> {
   fields
-      .clone()
-      .filter(|field| !filte_arr.contains(&field.clone().ident.unwrap().to_string().as_str()))
-      .into_iter()
-      .map(|f| format_ident!("{}", f.ident.unwrap().to_string()))
-      .collect()
+    .clone()
+    .filter(|field| !filte_arr.contains(&field.clone().ident.unwrap().to_string().as_str()))
+    .into_iter()
+    .map(|f| format_ident!("{}", f.ident.unwrap().to_string()))
+    .collect()
 }
 
 /// ### 字段属性处理
