@@ -78,7 +78,7 @@ impl RelationTrait for Relation {
 }
 
 #[async_trait]
-impl ActiveModelBehavior for ActiveModel {
+impl sea_orm::entity::prelude::ActiveModelBehavior for ActiveModel {
   /// Create a new ActiveModel with default values. Also used by `Default::default()`.
   fn new() -> Self {
     <Self as ActiveModelTrait>::default()
@@ -89,7 +89,7 @@ impl ActiveModelBehavior for ActiveModel {
   where
     C: ConnectionTrait,
   {
-    if let NotSet = self.updated_date {
+    if let sea_orm::ActiveValue::NotSet = self.updated_date {
       self.updated_date = Set(chrono::Local::now().naive_local());
     }
     if let NotSet = self.updated_by {

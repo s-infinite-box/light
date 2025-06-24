@@ -1,6 +1,7 @@
 use crate::constants::*;
 use sea_orm::{Database, DatabaseConnection, DbErr};
 use std::path::PathBuf;
+
 pub fn get_config_path() -> Option<PathBuf> {
   // #[cfg(not(debug_assertions))]
   match dirs::home_dir() {
@@ -45,11 +46,7 @@ pub fn get_sqlite_conn() -> Result<DatabaseConnection, DbErr> {
   // https://huanglei.rocks/posts/bridging-sync-and-async-rust/
   // 创建tokio::runtime，因为此方法应该只在系统启动时调用一次，故而创建临时rt
   // todo, 考虑复用，创建全局静态rt
-  let rt = tokio::runtime::Builder::new_current_thread()
-    .enable_all()
-    .build()
-    .unwrap();
-  rt.block_on(async { Database::connect(get_sqlite_db_url().expect("get db url error")).await })
+  RUN_TIEM.block_on(async { Database::connect(get_sqlite_db_url().expect("get db url error")).await })
 }
 
 // test

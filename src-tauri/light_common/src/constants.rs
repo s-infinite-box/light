@@ -1,6 +1,7 @@
 use once_cell::sync::Lazy;
 use std::collections::HashMap;
 use std::sync::Mutex;
+use tokio::runtime::Runtime;
 
 /// release 模式下，使用 $HOME/.pphome 作为配置目录
 #[cfg(not(debug_assertions))]
@@ -13,6 +14,16 @@ pub const SQLITE_DB_URL_PREFIX: &str = "sqlite://";
 pub const CONFIG_DIR: &str = ".pphome_debug";
 #[cfg(debug_assertions)]
 pub const SQLITE_DB_URL_PREFIX: &str = "sqlite://";
+
+pub const EXPAND_MODEL_NAME: &str = "TmpModel";
+
+pub static RUN_TIEM: Lazy<Runtime> = Lazy::new(|| {
+  tokio::runtime::Builder::new_current_thread()
+    .enable_all()
+    .build()
+    .expect("create runtime err")
+});
+
 
 pub static HOSTNAME: Lazy<String> = Lazy::new(|| {
   // Arc::new(
