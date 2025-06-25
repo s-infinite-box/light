@@ -1,14 +1,10 @@
 extern crate systemstat;
 
-use light_common::constants::{GLOBAL_DATA, HOSTNAME};
 use std::thread;
 use std::time::Duration;
 use systemstat::{Platform, System, saturating_sub_bytes};
 
 fn main() {
-  println!("{}",HOSTNAME.to_string());
-  let gd = GLOBAL_DATA.try_lock().unwrap();
-  println!("{}", gd.get("hostname").unwrap().to_string());
   let result = hostname::get().expect("");
   println!("{:?}", result);
   let sys = System::new();

@@ -1,7 +1,7 @@
 use light_macro::DeriveLightModel;
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
-use sea_orm::{DatabaseBackend, IntoActiveModel, Set, Statement};
+use sea_orm::{DatabaseBackend, IntoActiveModel, Set, Statement, Unchanged};
 use serde::{Deserialize, Serialize};
 
 #[derive(Copy, Clone, Default, Debug, DeriveEntity)]
@@ -88,7 +88,111 @@ impl TestStc {
 }
 
 #[test]
-fn test_macro() {
+fn test_expand_model_save() {
+  let (db, rt) = init_test();
+  let tmp_model = TmpModel::new();
+  rt.block_on(async {
+    let active_model = tmp_model.save(&db).await.expect("save failed");
+    if let ActiveModel {
+      id: Unchanged(id),
+      created_date: Unchanged(created_date),
+      created_by: Unchanged(created_by),
+      is_delete: Unchanged(is_delete),
+      ..
+    } = active_model
+    {
+      let new_name = "new_update_model---".to_string();
+      let model = TmpModel::new_update_model(
+        Some(new_name.clone()),
+        id,
+        created_date,
+        created_by,
+        is_delete,
+      ).save(&db).await.expect("save failed");
+      assert_eq!(model.name, Unchanged(Some(new_name)));
+    }
+  })
+}
+
+#[test]
+fn test_expand_model_into_insert() {
+  let (db, rt) = init_test();
+  TmpModel::new();
+  let insert_model = TmpModel::new_insert_model(Some("name".into()));
+  let a_model = insert_model.into_active_model();
+  let res = rt.block_on(async { a_model.clone().insert(&db).await.expect("insert failed") });
+  // 验证自动注入字段
+  assert_eq!(res.is_delete, 0);
+  assert_ne!(res.id.to_string().len(), 0);
+}
+
+#[test]
+fn test_expand_model_into_save() {
+  let (db, rt) = init_test();
+  // save入表
+  let model = rt.block_on(async {
+    let tmp_model = TmpModel::new_insert_model(None);
+    tmp_model
+      .into_active_model()
+      .save(&db)
+      .await
+      .expect("save failed")
+  });
+  // name 应为None
+  assert_eq!(model.name, Unchanged(None));
+  // save 更新
+  rt.block_on(async {
+    if let ActiveModel {
+      id: Unchanged(id),
+      created_date: Unchanged(created_date),
+      created_by: Unchanged(created_by),
+      is_delete: Unchanged(is_delete),
+      ..
+    } = model
+    {
+      let model = TmpModel::new_update_model(
+        Some("new_update_model".into()),
+        id,
+        created_date,
+        created_by,
+        is_delete,
+      )
+      .into_active_model()
+      .save(&db)
+      .await
+      .expect("save failed");
+      return model;
+    }
+    panic!("save failed")
+  });
+  println!()
+}
+
+#[test]
+fn test_expand_model_into_delete() {
+  let (db, rt) = init_test();
+  // save入表
+  rt.block_on(async {
+    let mut tmp_model = TmpModel::new_insert_model(None);
+    let model = tmp_model
+      .clone()
+      .into_active_model()
+      .save(&db)
+      .await
+      .expect("save failed");
+    if let Unchanged(id) = model.id {
+      tmp_model.id = Some(id);
+      let delete_result = tmp_model
+        .into_active_model()
+        .delete(&db)
+        .await
+        .expect("delete failed");
+      println!("delete_result: {:?}", delete_result)
+    }
+  });
+}
+
+fn init_test() -> (DatabaseConnection, &'static tokio::runtime::Runtime) {
   let db = light_common::conf::get_sqlite_conn().expect("connect db failed");
   let rt = &light_common::constants::RUN_TIEM;
   rt.block_on(async {
@@ -100,45 +204,16 @@ create table  IF NOT EXISTS macro_test(
     id           uuid_text     not null
         primary key,
     created_date datetime_text not null,
-    created_by   varchar       not null,
+    created_by   varchar       ,
     updated_date datetime_text not null,
-    updated_by   varchar       not null,
+    updated_by   varchar       ,
     is_delete    integer       not null
 );",
     ))
     .await
     .expect("drop db failed")
   });
-
-  TmpModel::new();
-  let insert_model = TmpModel::new_insert_model(Some("name".into()));
-  let a_model = insert_model.into_active_model();
-  let res = rt.block_on(async { a_model.clone().insert(&db).await.expect("insert failed") });
-  println!("{:?}", &res);
-  let _ = rt.block_on(async {
-    let mut a_model_clone = res.into_active_model();
-    a_model_clone.name = Set(Some("name_clone".into()));
-    let model_rlt = a_model_clone.clone().save(&db).await.expect("save failed");
-    let mut tmp_model = TmpModel::default();
-    tmp_model.id = Some(model_rlt.id.into_value().expect("id is none").expect(""));
-    tmp_model
-      .into_active_model()
-      .clone()
-      .save(&db)
-      .await
-      .expect("save failed")
-  });
-  rt.block_on(async {
-    // None 入表测试
-    let tmp_model = TmpModel::new_insert_model(None);
-    tmp_model
-      .into_active_model()
-      .save(&db)
-      .await
-      .expect("save failed")
-  });
-
-  println!()
+  (db, rt)
 }
 
 #[test]

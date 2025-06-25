@@ -29,13 +29,13 @@ tauri-plugin-devtools = "2.0.0"
 #tauri-plugin-devtools-app = "2.0.0"
 
 # 本地create
-light_common    = { path = "light_common" } # 公共模块
-light_service   = { path = "light_service" } # 核心服务，web服务器，数据库交互等
+light_common = { path = "light_common" } # 公共模块
+light_service = { path = "light_service" } # 核心服务，web服务器，数据库交互等
 
-serde_json      = { workspace = true }
-serde           = { workspace = true }
-anyhow      = { workspace = true }
-getrandom   = { workspace = true }
+serde_json = { workspace = true }
+serde = { workspace = true }
+anyhow = { workspace = true }
+getrandom = { workspace = true }
 aes-gcm = { workspace = true }
 base64 = { workspace = true }
 once_cell = { workspace = true }
