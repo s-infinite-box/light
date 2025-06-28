@@ -3,8 +3,9 @@
 use light_common::constants::HOSTNAME;
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
-use sea_orm::{NotSet, Set};
+use sea_orm::{ColumnDef, ColumnType, NotSet, Set};
 use serde::{Deserialize, Serialize};
+use std::any::Any;
 
 #[derive(Copy, Clone, Default, Debug, DeriveEntity)]
 pub struct Entity;
@@ -155,4 +156,22 @@ impl Model {
       is_delete: 0,
     }
   }
+}
+
+#[test]
+fn test_passwd_model() {
+  let column = Column::Password;
+  let def = column.def().get_column_type();
+  if let ColumnType::String(StringLen::None) = Column::Password.def().get_column_type() {
+    println!();
+  } else if let ColumnType::Char(..) = Column::Password.def().get_column_type() {
+    println!("`let_chains` was stabilized in this version");
+  } else if let ColumnType::Blob = Column::Password.def().get_column_type() {
+    println!("`let_chains` was stabilized in this version");
+  } else {
+  }
+
+  let id = column.type_id();
+  let option = column.enum_type_name();
+  println!();
 }

@@ -1,5 +1,5 @@
 use crate::entity::passwd::{ActiveModel, Column, Entity, Model};
-use sea_orm::QueryFilter;
+use sea_orm::{ActiveModelBehavior, QueryFilter};
 use sea_orm::{
   ActiveModelTrait, ColumnTrait, DatabaseConnection, DbErr, DeleteResult, EntityTrait,
   IntoActiveModel, PaginatorTrait, Set,
@@ -13,7 +13,7 @@ pub async fn find_all_passwd(db: &DatabaseConnection) -> Result<Vec<Value>, DbEr
   Entity::find().into_json().all(db).await
 }
 
-/// 分页查询所有密码
+/// 分页查询
 pub async fn page_passwd(
   db: &DatabaseConnection,
   current_page: u64,
@@ -62,7 +62,10 @@ pub async fn update_passwd(db: &DatabaseConnection, input: &str) -> Result<Model
     username: Set(p.username.to_owned()),
     password: Set(p.password.to_owned()),
     category: Set(p.category.to_owned()),
-    ..ActiveModel::from(p)
+    id: Set(p.id),
+    created_date: Set(p.created_date),
+    created_by: Set(p.created_by.to_owned()),
+    ..ActiveModel::new()
   }
   .update(db)
   .await

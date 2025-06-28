@@ -1,10 +1,14 @@
+mod util;
+
+use crate::derive::util::{escape_rust_keyword, trim_starting_raw_identifier};
 use crate::{INSERT_COLUMN, UPDATE_COLUMN};
+use heck::ToUpperCamelCase;
 use light_common::constants::EXPAND_MODEL_NAME;
 use proc_macro2::Ident;
 use quote::{format_ident, quote, quote_spanned};
 use syn::punctuated::{IntoIter, Punctuated};
 use syn::token::Comma;
-use syn::{Data, DataStruct, Field, Fields, Meta, Type};
+use syn::{Data, DataStruct, Expr, Field, Fields, LitStr, Meta, Type};
 
 /// ### 实现功能
 /// 1. 创建拓展结构体，可以直接作为
@@ -55,6 +59,36 @@ fn expand_model(
   // UPDATE字段
   let (update_fields, update_ty) = filter_field(&fields, UPDATE_COLUMN.as_slice());
 
+  let name: Vec<Ident> = fields
+    .clone()
+    .map(|field| {
+      let ident = field.ident.as_ref().unwrap().to_string();
+      let ident = trim_starting_raw_identifier(ident).to_upper_camel_case();
+      let ident = escape_rust_keyword(ident);
+      let mut ident = format_ident!("{}", &ident);
+      field
+        .attrs
+        .iter()
+        .filter(|attr| attr.path().is_ident("sea_orm"))
+        .try_for_each(|attr| {
+          attr.parse_nested_meta(|meta| {
+            if meta.path.is_ident("enum_name") {
+              let litstr: LitStr = meta.value()?.parse()?;
+              ident = syn::parse_str(&litstr.value()).unwrap();
+            } else {
+              // Reads the value expression to advance the parse stream.
+              // Some parameters, such as `primary_key`, do not have any value,
+              // so ignoring an error occurred here.
+              let _: Option<Expr> = meta.value().and_then(|v| v.parse()).ok();
+            }
+
+            Ok(())
+          })
+        })?;
+      Ok::<Ident, syn::Error>(ident)
+    })
+    .collect::<Result<_, _>>()?;
+
   //  拓展结构体
   let expand_model_name = format_ident!("{}", expand_model_name.to_string());
   Ok(quote!(
@@ -66,7 +100,8 @@ fn expand_model(
             pub #field: Option<#ty>
         ),*
     }
-
+    use sea_orm::PaginatorTrait;
+    use serde_json::Value;
     #[automatically_derived]
     impl #expand_model_name {
       pub fn new() -> Self {
@@ -111,6 +146,47 @@ fn expand_model(
       {
         self.into_active_model()
           .save(db)
+          .await
+      }
+
+      async fn page<C>(self,
+        db: &C,
+        current_page: u64,
+        page_count: u64,
+      ) -> Result<(Vec<Value>, u64), DbErr>
+      where
+        C: sea_orm::entity::prelude::ConnectionTrait,
+      {
+        let mut select = Entity::find();
+        // #(
+        //   if let Some(vv) = self.#field{
+        //     if let ColumnType::String(StringLen::None) = Column::#name.def().get_column_type() {
+        //       select = select.filter(Column::#name.contains(vv));
+        //     } else if let ColumnType::Char(..) = Column::#name.def().get_column_type() {
+        //       select = select.filter(Column::#name.contains(vv));
+        //     } else if let ColumnType::Blob = Column::#name.def().get_column_type() {
+        //       select = select.filter(Column::#name.contains(vv));
+        //     } else {
+        //       select = select.filter(Column::#name.eq(vv));
+        //     }
+        //   }
+        // )*
+        // Setup paginator
+        let paginator = select.into_json().paginate(db, page_count);
+        // 总数
+        let num_pages = paginator.num_pages().await?;
+        // Fetch paginated posts
+        let page_data = paginator.fetch_page(current_page - 1).await?;
+        Ok((page_data, num_pages))
+
+      }
+
+      async fn delete<C>(self, db: &C) -> Result<DeleteResult, DbErr>
+      where
+        C: sea_orm::entity::prelude::ConnectionTrait,
+      {
+        self.into_active_model()
+          .delete(db)
           .await
       }
     }

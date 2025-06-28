@@ -1,7 +1,7 @@
 use light_macro::DeriveLightModel;
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
-use sea_orm::{DatabaseBackend, IntoActiveModel, Set, Statement, Unchanged};
+use sea_orm::{DatabaseBackend, DeleteResult, IntoActiveModel, Statement, Unchanged};
 use serde::{Deserialize, Serialize};
 
 #[derive(Copy, Clone, Default, Debug, DeriveEntity)]
@@ -108,9 +108,75 @@ fn test_expand_model_save() {
         created_date,
         created_by,
         is_delete,
-      ).save(&db).await.expect("save failed");
+      )
+      .save(&db)
+      .await
+      .expect("save failed");
       assert_eq!(model.name, Unchanged(Some(new_name)));
     }
+  })
+}
+
+#[test]
+fn test_expand_model_del() {
+  let (db, rt) = init_test();
+  let tmp_model = TmpModel::new();
+  rt.block_on(async {
+    let active_model = tmp_model.save(&db).await.expect("save failed");
+    if let ActiveModel {
+      id: Unchanged(id), ..
+    } = active_model
+    {
+      let delete_rlt: DeleteResult = TmpModel {
+        id: Some(id),
+        ..TmpModel::default()
+      }
+      .delete(&db)
+      .await
+      .expect("delete failed");
+      assert_eq!(delete_rlt.rows_affected, 1);
+    }
+  });
+}
+
+#[test]
+fn test_expand_model_find() {
+  let (db, rt) = init_test();
+  let a_model = TmpModel::new_insert_model(Some("name".into()));
+  let model = a_model.clone().into_active_model();
+  if let Some(vv) = a_model.name.clone() {
+    match vv {
+      Some(vvv) => {
+        str_col_proc(&vvv);
+      }
+      _ => {}
+    }
+  }
+
+  fn str_col_proc(vv: &str) {
+    let mut select = Entity::find();
+    if let ColumnType::String(StringLen::None) = Column::Name.def().get_column_type() {
+      select = select.filter(Column::Name.contains(vv));
+    } else if let ColumnType::Char(..) = Column::Name.def().get_column_type() {
+      select = select.filter(Column::Name.contains(vv));
+    } else if let ColumnType::Blob = Column::Name.def().get_column_type() {
+      select = select.filter(Column::Name.contains(vv));
+    } else {
+      select = select.filter(Column::Name.eq(vv));
+    }
+  }
+
+  let res = rt.block_on(async {
+    a_model
+      .clone()
+      .into_active_model()
+      .insert(&db)
+      .await
+      .expect("insert failed")
+  });
+  rt.block_on(async {
+    // let rlt = a_model.page(&db, 1, 10).await;
+    println!()
   })
 }
 
