@@ -20,7 +20,7 @@ pub async fn page_passwd(
   page_count: u64,
   category: Option<Vec<String>>,
   username: String,
-) -> Result<(Vec<Value>, u64), DbErr> {
+) -> Result<(Vec<Value>, u64, u64), DbErr> {
   #[cfg(debug_assertions)]
   println!(
     "current_page: {}, page_count: {}, category: {:?}",
@@ -34,14 +34,20 @@ pub async fn page_passwd(
   if !username.is_empty() {
     select = select.filter(Column::Username.contains(username));
   }
+
   // Setup paginator
   let paginator = select.into_json().paginate(db, page_count);
-  // 总数
-  let num_pages = paginator.num_pages().await?;
+
+  // 总页数
+  let pages_and_item = paginator.num_items_and_pages().await?;
 
   // Fetch paginated posts
   let page_data = paginator.fetch_page(current_page - 1).await?;
-  Ok((page_data, num_pages))
+  Ok((
+    page_data,
+    pages_and_item.number_of_pages,
+    pages_and_item.number_of_items,
+  ))
 }
 
 /// 新增
@@ -112,13 +118,13 @@ mod test {
       panic!("{}", "test_page_passwd_success error")
     }
     // Assert
-    let (data, num_pages) = result.unwrap();
+    let (data, num_pages, num_items) = result.unwrap();
     assert_eq!(data.len(), 1);
     println!(
       "page_passwd_success: {:?}",
       serde_json::to_string(&data).expect("json error")
     );
-    println!("num_pages: {:?}", num_pages)
+    println!("num_pages: {num_pages}, num_items: {num_items}")
   }
 
   // 同步
@@ -158,7 +164,7 @@ mod test {
       return;
     }
     println!("insert result: {:?}", result.unwrap());
-
+    let result1 = Entity::find().all(db).await;
     let result = Entity::find_by_id(uuid)
       .one(db)
       .await

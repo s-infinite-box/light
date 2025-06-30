@@ -146,26 +146,12 @@ fn test_expand_model_find() {
   let model = a_model.clone().into_active_model();
   if let Some(vv) = a_model.name.clone() {
     match vv {
-      Some(vvv) => {
-        str_col_proc(&vvv);
-      }
+      Some(vvv) => {}
       _ => {}
     }
   }
 
-  fn str_col_proc(vv: &str) {
-    let mut select = Entity::find();
-    if let ColumnType::String(StringLen::None) = Column::Name.def().get_column_type() {
-      select = select.filter(Column::Name.contains(vv));
-    } else if let ColumnType::Char(..) = Column::Name.def().get_column_type() {
-      select = select.filter(Column::Name.contains(vv));
-    } else if let ColumnType::Blob = Column::Name.def().get_column_type() {
-      select = select.filter(Column::Name.contains(vv));
-    } else {
-      select = select.filter(Column::Name.eq(vv));
-    }
-  }
-
+  // 先存一条
   let res = rt.block_on(async {
     a_model
       .clone()
@@ -176,6 +162,27 @@ fn test_expand_model_find() {
   });
   rt.block_on(async {
     // let rlt = a_model.page(&db, 1, 10).await;
+    let mut tmp_model = a_model.clone();
+    tmp_model.id = Some(res.id);
+    // 分页查
+    let result = tmp_model.clone().page(&db, 1, 10).await;
+    if let Ok((rlt, totel_page, totel_count)) = result {
+      println!("totel_page:{totel_page}, totel_count:{totel_count}");
+      println!("{:?}", rlt);
+    }
+
+    // 查询所有
+    let rr = a_model.clone().query_all(&db).await;
+    if let Ok(rr1) = rr {
+      println!("query_all: {:?}", rr1);
+    }
+
+    let rr = tmp_model.clone().query(&db).await;
+    if let Ok(rr1) = rr {
+      println!("query rr1: {:?}", rr1);
+    }
+
+    //
     println!()
   })
 }

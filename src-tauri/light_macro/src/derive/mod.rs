@@ -128,19 +128,19 @@ fn expand_model(
         update_model
       }
 
-      pub fn into_active_model(self) -> ActiveModel {
+      pub fn into_active_model(&self) -> ActiveModel {
         let mut active_model = ActiveModel {
             #(#field: sea_orm::ActiveValue::NotSet),*
         };
         #(
-          if let Some(vv) = self.#field{
-            active_model.#field = sea_orm::ActiveValue::Set(vv);
+          if let Some(vv) = &self.#field{
+            active_model.#field = sea_orm::ActiveValue::Set(vv.clone());
           }
         )*
         active_model
       }
 
-      async fn save<C>(self, db: &C) -> Result<ActiveModel, DbErr>
+      async fn save<C>(&self, db: &C) -> Result<ActiveModel, DbErr>
       where
         C: sea_orm::entity::prelude::ConnectionTrait,
       {
@@ -153,35 +153,50 @@ fn expand_model(
         db: &C,
         current_page: u64,
         page_count: u64,
-      ) -> Result<(Vec<Value>, u64), DbErr>
+      ) -> Result<(Vec<Value>, u64, u64), DbErr>
       where
         C: sea_orm::entity::prelude::ConnectionTrait,
       {
         let mut select = Entity::find();
-        // #(
-        //   if let Some(vv) = self.#field{
-        //     if let ColumnType::String(StringLen::None) = Column::#name.def().get_column_type() {
-        //       select = select.filter(Column::#name.contains(vv));
-        //     } else if let ColumnType::Char(..) = Column::#name.def().get_column_type() {
-        //       select = select.filter(Column::#name.contains(vv));
-        //     } else if let ColumnType::Blob = Column::#name.def().get_column_type() {
-        //       select = select.filter(Column::#name.contains(vv));
-        //     } else {
-        //       select = select.filter(Column::#name.eq(vv));
-        //     }
-        //   }
-        // )*
+        #(
+          if let Some(vv) = self.#field {
+            select = select.filter(Column::#name.eq(vv));
+          }
+        )*
         // Setup paginator
         let paginator = select.into_json().paginate(db, page_count);
-        // 总数
-        let num_pages = paginator.num_pages().await?;
+        // 总页数和总条数
+        let pages_and_item = paginator.num_items_and_pages().await?;
         // Fetch paginated posts
         let page_data = paginator.fetch_page(current_page - 1).await?;
-        Ok((page_data, num_pages))
-
+        Ok((page_data, pages_and_item.number_of_pages, pages_and_item.number_of_items))
       }
 
-      async fn delete<C>(self, db: &C) -> Result<DeleteResult, DbErr>
+      async fn query<C>(self,
+        db: &C,
+      ) -> Result<Vec<Model>, DbErr>
+      where
+        C: sea_orm::entity::prelude::ConnectionTrait,
+      {
+        let mut select = Entity::find();
+        #(
+          if let Some(vv) = self.#field {
+            select = select.filter(Column::#name.eq(vv));
+          }
+        )*
+        select.all(db).await
+      }
+
+      async fn query_all<C>(&self,
+        db: &C,
+      ) -> Result<Vec<Model>, DbErr>
+      where
+        C: sea_orm::entity::prelude::ConnectionTrait,
+      {
+        Entity::find().all(db).await
+      }
+
+      async fn delete<C>(&self, db: &C) -> Result<DeleteResult, DbErr>
       where
         C: sea_orm::entity::prelude::ConnectionTrait,
       {
