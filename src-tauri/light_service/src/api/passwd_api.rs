@@ -19,7 +19,7 @@ pub async fn page_password(
   Query(page): Query<PageParams>,
   Query(params): Query<PagePasswordParams>,
 ) -> Result<(StatusCode, PageData<Vec<Value>>), (StatusCode, String)> {
-  let (result, total) = page_passwd(
+  let (result, total, _) = page_passwd(
     &db,
     page.page.unwrap_or(1),
     page.per_page.unwrap_or(10),

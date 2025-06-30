@@ -44,6 +44,7 @@ pub struct Model {
   pub updated_by: String,
   pub is_delete: i32,
 }
+
 #[derive(Copy, Clone, Debug, EnumIter, DeriveColumn)]
 pub enum Column {
   Name,
