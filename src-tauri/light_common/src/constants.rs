@@ -22,19 +22,18 @@ pub static RUN_TIEM: Lazy<Runtime> = Lazy::new(|| {
     .enable_all()
     .build()
     .expect("create runtime err")
+  // Runtime::new().expect("create runtime err")
 });
-
 
 pub static HOSTNAME: Lazy<String> = Lazy::new(|| {
   // Arc::new(
-    hostname::get()
-      .expect("get hostname err")
-      .to_str()
-      .expect("get hostname to str err")
-      .to_string()
+  hostname::get()
+    .expect("get hostname err")
+    .to_str()
+    .expect("get hostname to str err")
+    .to_string()
   // )
 });
-
 
 pub static GLOBAL_DATA: Lazy<Mutex<HashMap<&str, String>>> = Lazy::new(|| {
   let mut m = HashMap::new();

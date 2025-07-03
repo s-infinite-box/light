@@ -58,6 +58,10 @@ fn expand_model(
   let (insert_fields, insert_ty) = filter_field(&fields, INSERT_COLUMN.as_slice());
   // UPDATE字段
   let (update_fields, update_ty) = filter_field(&fields, UPDATE_COLUMN.as_slice());
+  // option字段
+  fields
+    .clone()
+    .for_each(|field| println!("field111: {}", field.ident.as_ref().unwrap()));
 
   let name: Vec<Ident> = fields
     .clone()

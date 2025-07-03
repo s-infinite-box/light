@@ -1,4 +1,3 @@
-use crate::utils::error;
 use once_cell::sync::OnceCell;
 use std::sync::{Arc, RwLock};
 use tauri::menu::{MenuBuilder, MenuId, MenuItemBuilder, SubmenuBuilder};
@@ -26,16 +25,10 @@ impl Light {
   }
 
   pub fn init(&self, app_handle: &AppHandle) {
-    let mut handle = self.app_handle.write();
+    let handle = self.app_handle.write();
     let mut guard = handle.expect("app_handle is None");
     *guard = Some(app_handle.clone());
-    //  sqlite初始化失败处理
-    // *(self.db_conn.write()) = Some(db_conn);
   }
-
-  // pub fn get_db(&self) -> DatabaseConnection {
-  //   self.db_conn.read().clone().unwrap()
-  // }
 }
 
 pub async fn resolve_setup(app: &mut App) {
@@ -59,7 +52,7 @@ pub fn init_menu(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         &SubmenuBuilder::new(app, "File")
           .item(&MenuItemBuilder::with_id(about_id.clone(), "关于").build(app)?)
           .item(
-            &MenuItemBuilder::with_id(refresh_id.clone(), "强制刷新")
+            &MenuItemBuilder::with_id(refresh_id.clone(), "刷新")
               .accelerator("cmdOrControl+R")
               .build(app)?,
           )

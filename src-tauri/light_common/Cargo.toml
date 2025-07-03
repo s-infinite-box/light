@@ -17,3 +17,4 @@ dirs = { workspace = true }
 systemstat = { workspace = true }
 once_cell = { workspace = true }
 hostname = { workspace = true }
+futures = { workspace = true }
