@@ -18,3 +18,4 @@ chrono = { workspace = true }
 tokio = { workspace = true }
 light_common = { path = "../light_common" }
 heck = { workspace = true }
+tracing = { workspace = true }

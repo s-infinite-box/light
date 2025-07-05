@@ -42,8 +42,8 @@ aes-gcm = { version = "0", features = ["std"] } # aes 加密
 base64 = "0.22"
 
 # log
-tracing-subscriber = "0"
-tracing = "0"
+tracing-subscriber = "0.3"
+tracing = "0.1"
 
 # async
 tokio = { version = "1", features = [
