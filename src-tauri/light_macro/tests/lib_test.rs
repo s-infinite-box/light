@@ -1,8 +1,14 @@
 use light_macro::DeriveLightModel;
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
-use sea_orm::{DatabaseBackend, DeleteResult, IntoActiveModel, Statement, Unchanged};
+use sea_orm::{DatabaseBackend, DeleteResult, QueryTrait, Statement, Unchanged};
 use serde::{Deserialize, Serialize};
+
+/// ## 测试Derive宏：DeriveLightModel
+/// ### 查看生成的代码，包括sea-orm宏生成的代码，以及light_macro生成的代码
+/// ```bash
+/// cargo expand --test  lib_test > tmp.rs
+/// ```
 
 #[derive(Copy, Clone, Default, Debug, DeriveEntity)]
 pub struct Entity;
@@ -141,16 +147,26 @@ fn test_expand_model_del() {
 }
 
 #[test]
+fn test_expand_model_build_query() {
+  let (db, rt) = init_test();
+  let mut a_model = TmpModel::new_insert_model(Some("ame".into()));
+  a_model.created_by = Some("HT-WIN1".into());
+  // a_model.created_date = Some(chrono::Local::now().naive_local());
+  let select = a_model.clone().build_find_sts();
+  let result = rt.block_on(async { select.all(&db).await.unwrap() });
+  println!("len:{}, result:{:?}", result.len(), result);
+  a_model.name = Some(None);
+  let sql = a_model
+    .build_find_sts()
+    .build(DatabaseBackend::Sqlite)
+    .to_string();
+  println!("sql:{}", sql);
+}
+
+#[test]
 fn test_expand_model_find() {
   let (db, rt) = init_test();
   let a_model = TmpModel::new_insert_model(Some("name".into()));
-  let model = a_model.clone().into_active_model();
-  if let Some(vv) = a_model.name.clone() {
-    match vv {
-      Some(vvv) => {}
-      _ => {}
-    }
-  }
 
   // 先存一条
   let res = rt.block_on(async {
@@ -267,6 +283,10 @@ fn test_expand_model_into_delete() {
 }
 
 fn init_test() -> (DatabaseConnection, &'static tokio::runtime::Runtime) {
+  tracing_subscriber::fmt()
+    .with_max_level(tracing::Level::DEBUG)
+    .with_test_writer()
+    .init();
   let db = light_common::conf::get_sqlite_conn().expect("connect db failed");
   let rt = &light_common::constants::RUN_TIEM;
   rt.block_on(async {

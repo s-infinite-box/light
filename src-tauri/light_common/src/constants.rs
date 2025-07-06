@@ -18,11 +18,11 @@ pub const SQLITE_DB_URL_PREFIX: &str = "sqlite://";
 pub const EXPAND_MODEL_NAME: &str = "TmpModel";
 
 pub static RUN_TIEM: Lazy<Runtime> = Lazy::new(|| {
-  tokio::runtime::Builder::new_current_thread()
-    .enable_all()
-    .build()
-    .expect("create runtime err")
-  // Runtime::new().expect("create runtime err")
+  // tokio::runtime::Builder::new_current_thread()
+  //   .enable_all()
+  //   .build()
+  //   .expect("create runtime err")
+  Runtime::new().expect("create runtime err")
 });
 
 pub static HOSTNAME: Lazy<String> = Lazy::new(|| {

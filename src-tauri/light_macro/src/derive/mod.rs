@@ -8,7 +8,10 @@ use proc_macro2::Ident;
 use quote::{format_ident, quote, quote_spanned};
 use syn::punctuated::{IntoIter, Punctuated};
 use syn::token::Comma;
-use syn::{Data, DataStruct, Expr, Field, Fields, LitStr, Meta, Type};
+use syn::PathArguments::AngleBracketed;
+use syn::{
+  Data, DataStruct, Expr, Field, Fields, GenericArgument, LitStr, Meta, PathSegment, Type, TypePath,
+};
 
 /// ### 实现功能
 /// 1. 创建拓展结构体，可以直接作为
@@ -53,16 +56,20 @@ fn expand_model(
   expand_model_name: &str,
 ) -> syn::Result<proc_macro2::TokenStream> {
   // 全部字段name
-  let (field, ty) = filter_field(&fields, [].as_slice());
+  let (all_field, all_ty) = filter_field(&fields, [].as_slice());
   // INSERT字段
   let (insert_fields, insert_ty) = filter_field(&fields, INSERT_COLUMN.as_slice());
   // UPDATE字段
   let (update_fields, update_ty) = filter_field(&fields, UPDATE_COLUMN.as_slice());
-  // 判断类型是否为 Option，分别存储，用于处理模糊查询
-  let mut option_fields: Vec<Ident> = vec![];
-  let mut option_fields_colum_name: Vec<Ident> = vec![];
-  let mut no_option_fields: Vec<Ident> = vec![];
-  let mut no_option_fields_colum_name: Vec<Ident> = vec![];
+  // 字段类型区分 Option 和 string，用于查询条件构建
+  let mut option_string_fields: Vec<Ident> = vec![];
+  let mut option_string_fields_colum_name: Vec<Ident> = vec![];
+  let mut option_oth_fields: Vec<Ident> = vec![];
+  let mut option_oth_fields_colum_name: Vec<Ident> = vec![];
+  let mut no_option_string_fields: Vec<Ident> = vec![];
+  let mut no_option_string_fields_colum_name: Vec<Ident> = vec![];
+  let mut no_option_oth_fields: Vec<Ident> = vec![];
+  let mut no_option_oth_fields_colum_name: Vec<Ident> = vec![];
   // 所有字段对应colum枚举的类型名，转为大驼峰，并且处理了字段上的属性宏
   let name: Vec<Ident> = fields
     .clone()
@@ -90,19 +97,34 @@ fn expand_model(
             Ok(())
           })
         })?;
+
       if let Type::Path(p) = &field.ty {
-        let path = &p.path;
-        let punctuated = &path.segments;
-        let p_segment = punctuated
-          .get(0)
-          .expect("first path segment must be a raw identifier");
-        let idt = &p_segment.ident;
-        if idt.to_string() == "Option" {
-          option_fields.push(field.ident.clone().expect("field ident must exist"));
-          option_fields_colum_name.push(ident.clone())
-        } else {
-          no_option_fields.push(field.ident.clone().expect("field ident must exist"));
-          no_option_fields_colum_name.push(ident.clone())
+        let (p_segment, idt) = get_type_ident(&p);
+        // Option
+        if idt == "Option" {
+          if let AngleBracketed(sub_type) = &p_segment.arguments
+            && let Some(ga) = sub_type.args.get(0)
+            && let GenericArgument::Type(ty) = ga
+            && let Type::Path(p) = ty
+            && let (_, idt) = get_type_ident(&p)
+            && idt == "String"
+          {
+            option_string_fields.push(field.ident.clone().expect("field ident must exist"));
+            option_string_fields_colum_name.push(ident.clone())
+          } else {
+            option_oth_fields.push(field.ident.clone().expect("field ident must exist"));
+            option_oth_fields_colum_name.push(ident.clone())
+          }
+        }
+        // 非 Option
+        else {
+          if idt == "String" {
+            no_option_string_fields.push(field.ident.clone().expect("field ident must exist"));
+            no_option_string_fields_colum_name.push(ident.clone())
+          } else {
+            no_option_oth_fields.push(field.ident.clone().expect("field ident must exist"));
+            no_option_oth_fields_colum_name.push(ident.clone())
+          }
         }
       }
       Ok::<Ident, syn::Error>(ident)
@@ -116,7 +138,7 @@ fn expand_model(
     #[derive(Clone, Debug, PartialEq)]
     pub struct #expand_model_name {
         #(
-            pub #field: Option<#ty>
+            pub #all_field: Option<#all_ty>
         ),*
     }
     use sea_orm::PaginatorTrait;
@@ -128,7 +150,7 @@ fn expand_model(
       pub fn new() -> Self {
         Self {
           #(
-            #field: None
+            #all_field: None
           ),*
         }
       }
@@ -136,6 +158,25 @@ fn expand_model(
       #[doc = "Get a model with a None Field"]
       pub fn init() -> Self {
         Self::new()
+      }
+
+      pub fn from_active_model(active_model: ActiveModel) -> Self {
+        let mut em = Self::new();
+        #(
+          match active_model.#all_field {
+            sea_orm::ActiveValue::Set(arg) | sea_orm::ActiveValue::Unchanged(arg) => em.#all_field = Some(arg),
+            _ => {}
+          }
+        )*
+        em
+      }
+
+      pub fn from_model(model: Model) -> Self {
+        let mut em = Self::new();
+        #(
+          em.#all_field = Some(model.#all_field);
+        )*
+        em
       }
 
       #[doc = ""]
@@ -155,27 +196,72 @@ fn expand_model(
         update_model
       }
 
-      pub fn clone_active_model(&self) -> ActiveModel {
+      pub fn into_active_model(self) -> ActiveModel {
         let mut active_model = ActiveModel {
-            #(#field: sea_orm::ActiveValue::NotSet),*
+            #(#all_field: sea_orm::ActiveValue::NotSet),*
         };
         #(
-          if let Some(vv) = &self.#field{
-            active_model.#field = sea_orm::ActiveValue::Set(vv.clone());
+          if let Some(vv) = self.#all_field{
+            active_model.#all_field = sea_orm::ActiveValue::Set(vv.clone());
           }
         )*
         active_model
       }
 
-      pub async fn save<C>(&self, db: &C) -> Result<ActiveModel, DbErr>
+      pub async fn save<C>(self, db: &C) -> Result<ActiveModel, DbErr>
       where
         C: sea_orm::entity::prelude::ConnectionTrait,
       {
-        self.clone_active_model()
+        self.into_active_model()
           .save(db)
           .await
       }
 
+      #[doc = "根据TMP的字段值构建查询条件，\nNone ==> is Null\nString ==> Like\noth ==> eq"]
+      pub fn build_find_sts(self) -> (Select<Entity>) {
+        let mut select = Entity::find();
+        // 非Option字段 非string字段，精确匹配
+        #(
+          if let Some(vv) = self.#no_option_oth_fields {
+            select = select.filter(Column::#no_option_oth_fields_colum_name.eq(vv));
+          }
+        )*
+        // 非Option字段 string字段，模糊匹配
+        #(
+          if let Some(vv) = self.#no_option_string_fields {
+            select = select.filter(Column::#no_option_string_fields_colum_name.contains(vv));
+          }
+        )*
+        // Option<!String>
+        #(
+          if let Some(vv) = self.#option_oth_fields {
+            match vv {
+              Some(vvv) => {
+                select = select.filter(Column::#option_oth_fields_colum_name.eq(vvv));
+              }
+              None => {
+                select = select.filter(Column::#option_oth_fields_colum_name.is_null());
+              }
+            }
+          }
+        )*
+        // Option<String>
+        #(
+          if let Some(vv) = self.#option_string_fields {
+            match vv {
+              Some(vvv) => {
+                select = select.filter(Column::#option_string_fields_colum_name.contains(vvv));
+              }
+              None => {
+                select = select.filter(Column::#option_string_fields_colum_name.is_null());
+              }
+            }
+          }
+        )*
+        select
+      }
+
+      ///
       pub async fn page<C>(self,
         db: &C,
         current_page: u64,
@@ -184,34 +270,7 @@ fn expand_model(
       where
         C: sea_orm::entity::prelude::ConnectionTrait,
       {
-        let mut select = Entity::find();
-        #(
-          // 处理Model的非Option字段
-          if let Some(vv) = self.#no_option_fields {
-            // 判断字段对应 Column 的类型，分别做模糊匹配和精确匹配
-            match Column::#no_option_fields_colum_name.def().get_column_type() {
-              ColumnType::String(..)|ColumnType::Char(..)|ColumnType::Blob => {
-                select = select.filter(Column::#no_option_fields_colum_name.contains(vv));
-              }
-              _ => {
-                select = select.filter(Column::#no_option_fields_colum_name.eq(vv));
-              }
-            }
-          }
-        )*
-        #(
-          // 处理Model的Option字段，对于extand_model来说，类型实质为Option<Option<_>>
-          if let Some(vv) = self.#option_fields {
-            match vv {
-              Some(vvv) => {
-                select = select.filter(Column::#option_fields_colum_name.eq(vvv));
-              }
-              None => {
-                select = select.filter(Column::#option_fields_colum_name.is_null());
-              }
-            }
-          }
-        )*
+        let select = Self::build_find_sts(self);
         // Setup paginator
         let paginator = select.into_json().paginate(db, page_count);
         // 总页数和总条数
@@ -227,16 +286,10 @@ fn expand_model(
       where
         C: sea_orm::entity::prelude::ConnectionTrait,
       {
-        let mut select = Entity::find();
-        #(
-          if let Some(vv) = self.#field {
-            select = select.filter(Column::#name.eq(vv));
-          }
-        )*
-        select.all(db).await
+        Self::build_find_sts(self).all(db).await
       }
 
-      pub async fn query_all<C>(&self,
+      pub async fn query_all<C>(self,
         db: &C,
       ) -> Result<Vec<Model>, DbErr>
       where
@@ -245,11 +298,11 @@ fn expand_model(
         Entity::find().all(db).await
       }
 
-      pub async fn delete<C>(&self, db: &C) -> Result<DeleteResult, DbErr>
+      pub async fn delete<C>(self, db: &C) -> Result<DeleteResult, DbErr>
       where
         C: sea_orm::entity::prelude::ConnectionTrait,
       {
-        self.clone_active_model()
+        self.into_active_model()
           .delete(db)
           .await
       }
@@ -262,6 +315,17 @@ fn expand_model(
         }
     }
   ))
+}
+
+/// 获取类型
+fn get_type_ident(p: &&TypePath) -> (PathSegment, String) {
+  let path = &p.path;
+  let punctuated = &path.segments;
+  let p_segment = punctuated
+    .get(0)
+    .expect("first path segment must be a raw identifier");
+  let idt = p_segment.ident.to_string();
+  (p_segment.clone(), idt)
 }
 
 fn common_proc() -> syn::Result<proc_macro2::TokenStream> {
