@@ -3,6 +3,8 @@
 use std::prelude::rust_2024::*;
 #[macro_use]
 extern crate std;
+use axum::routing::get;
+use axum::Router;
 use light_macro::DeriveLightModel;
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
@@ -838,6 +840,521 @@ impl ::core::cmp::PartialEq for TmpModel {
             && self.updated_by == other.updated_by && self.is_delete == other.is_delete
     }
 }
+#[automatically_derived]
+impl ::core::cmp::Eq for TmpModel {
+    #[inline]
+    #[doc(hidden)]
+    #[coverage(off)]
+    fn assert_receiver_is_total_eq(&self) -> () {
+        let _: ::core::cmp::AssertParamIsEq<Option<Option<String>>>;
+        let _: ::core::cmp::AssertParamIsEq<Option<Uuid>>;
+        let _: ::core::cmp::AssertParamIsEq<Option<DateTime>>;
+        let _: ::core::cmp::AssertParamIsEq<Option<String>>;
+        let _: ::core::cmp::AssertParamIsEq<Option<DateTime>>;
+        let _: ::core::cmp::AssertParamIsEq<Option<String>>;
+        let _: ::core::cmp::AssertParamIsEq<Option<i32>>;
+    }
+}
+#[doc(hidden)]
+#[allow(
+    non_upper_case_globals,
+    unused_attributes,
+    unused_qualifications,
+    clippy::absolute_paths,
+)]
+const _: () = {
+    #[allow(unused_extern_crates, clippy::useless_attribute)]
+    extern crate serde as _serde;
+    #[automatically_derived]
+    impl _serde::Serialize for TmpModel {
+        fn serialize<__S>(
+            &self,
+            __serializer: __S,
+        ) -> _serde::__private::Result<__S::Ok, __S::Error>
+        where
+            __S: _serde::Serializer,
+        {
+            let mut __serde_state = _serde::Serializer::serialize_struct(
+                __serializer,
+                "TmpModel",
+                false as usize + 1 + 1 + 1 + 1 + 1 + 1 + 1,
+            )?;
+            _serde::ser::SerializeStruct::serialize_field(
+                &mut __serde_state,
+                "name",
+                &self.name,
+            )?;
+            _serde::ser::SerializeStruct::serialize_field(
+                &mut __serde_state,
+                "id",
+                &self.id,
+            )?;
+            _serde::ser::SerializeStruct::serialize_field(
+                &mut __serde_state,
+                "created_date",
+                &self.created_date,
+            )?;
+            _serde::ser::SerializeStruct::serialize_field(
+                &mut __serde_state,
+                "created_by",
+                &self.created_by,
+            )?;
+            _serde::ser::SerializeStruct::serialize_field(
+                &mut __serde_state,
+                "updated_date",
+                &self.updated_date,
+            )?;
+            _serde::ser::SerializeStruct::serialize_field(
+                &mut __serde_state,
+                "updated_by",
+                &self.updated_by,
+            )?;
+            _serde::ser::SerializeStruct::serialize_field(
+                &mut __serde_state,
+                "is_delete",
+                &self.is_delete,
+            )?;
+            _serde::ser::SerializeStruct::end(__serde_state)
+        }
+    }
+};
+#[doc(hidden)]
+#[allow(
+    non_upper_case_globals,
+    unused_attributes,
+    unused_qualifications,
+    clippy::absolute_paths,
+)]
+const _: () = {
+    #[allow(unused_extern_crates, clippy::useless_attribute)]
+    extern crate serde as _serde;
+    #[automatically_derived]
+    impl<'de> _serde::Deserialize<'de> for TmpModel {
+        fn deserialize<__D>(
+            __deserializer: __D,
+        ) -> _serde::__private::Result<Self, __D::Error>
+        where
+            __D: _serde::Deserializer<'de>,
+        {
+            #[allow(non_camel_case_types)]
+            #[doc(hidden)]
+            enum __Field {
+                __field0,
+                __field1,
+                __field2,
+                __field3,
+                __field4,
+                __field5,
+                __field6,
+                __ignore,
+            }
+            #[doc(hidden)]
+            struct __FieldVisitor;
+            #[automatically_derived]
+            impl<'de> _serde::de::Visitor<'de> for __FieldVisitor {
+                type Value = __Field;
+                fn expecting(
+                    &self,
+                    __formatter: &mut _serde::__private::Formatter,
+                ) -> _serde::__private::fmt::Result {
+                    _serde::__private::Formatter::write_str(
+                        __formatter,
+                        "field identifier",
+                    )
+                }
+                fn visit_u64<__E>(
+                    self,
+                    __value: u64,
+                ) -> _serde::__private::Result<Self::Value, __E>
+                where
+                    __E: _serde::de::Error,
+                {
+                    match __value {
+                        0u64 => _serde::__private::Ok(__Field::__field0),
+                        1u64 => _serde::__private::Ok(__Field::__field1),
+                        2u64 => _serde::__private::Ok(__Field::__field2),
+                        3u64 => _serde::__private::Ok(__Field::__field3),
+                        4u64 => _serde::__private::Ok(__Field::__field4),
+                        5u64 => _serde::__private::Ok(__Field::__field5),
+                        6u64 => _serde::__private::Ok(__Field::__field6),
+                        _ => _serde::__private::Ok(__Field::__ignore),
+                    }
+                }
+                fn visit_str<__E>(
+                    self,
+                    __value: &str,
+                ) -> _serde::__private::Result<Self::Value, __E>
+                where
+                    __E: _serde::de::Error,
+                {
+                    match __value {
+                        "name" => _serde::__private::Ok(__Field::__field0),
+                        "id" => _serde::__private::Ok(__Field::__field1),
+                        "created_date" => _serde::__private::Ok(__Field::__field2),
+                        "created_by" => _serde::__private::Ok(__Field::__field3),
+                        "updated_date" => _serde::__private::Ok(__Field::__field4),
+                        "updated_by" => _serde::__private::Ok(__Field::__field5),
+                        "is_delete" => _serde::__private::Ok(__Field::__field6),
+                        _ => _serde::__private::Ok(__Field::__ignore),
+                    }
+                }
+                fn visit_bytes<__E>(
+                    self,
+                    __value: &[u8],
+                ) -> _serde::__private::Result<Self::Value, __E>
+                where
+                    __E: _serde::de::Error,
+                {
+                    match __value {
+                        b"name" => _serde::__private::Ok(__Field::__field0),
+                        b"id" => _serde::__private::Ok(__Field::__field1),
+                        b"created_date" => _serde::__private::Ok(__Field::__field2),
+                        b"created_by" => _serde::__private::Ok(__Field::__field3),
+                        b"updated_date" => _serde::__private::Ok(__Field::__field4),
+                        b"updated_by" => _serde::__private::Ok(__Field::__field5),
+                        b"is_delete" => _serde::__private::Ok(__Field::__field6),
+                        _ => _serde::__private::Ok(__Field::__ignore),
+                    }
+                }
+            }
+            #[automatically_derived]
+            impl<'de> _serde::Deserialize<'de> for __Field {
+                #[inline]
+                fn deserialize<__D>(
+                    __deserializer: __D,
+                ) -> _serde::__private::Result<Self, __D::Error>
+                where
+                    __D: _serde::Deserializer<'de>,
+                {
+                    _serde::Deserializer::deserialize_identifier(
+                        __deserializer,
+                        __FieldVisitor,
+                    )
+                }
+            }
+            #[doc(hidden)]
+            struct __Visitor<'de> {
+                marker: _serde::__private::PhantomData<TmpModel>,
+                lifetime: _serde::__private::PhantomData<&'de ()>,
+            }
+            #[automatically_derived]
+            impl<'de> _serde::de::Visitor<'de> for __Visitor<'de> {
+                type Value = TmpModel;
+                fn expecting(
+                    &self,
+                    __formatter: &mut _serde::__private::Formatter,
+                ) -> _serde::__private::fmt::Result {
+                    _serde::__private::Formatter::write_str(
+                        __formatter,
+                        "struct TmpModel",
+                    )
+                }
+                #[inline]
+                fn visit_seq<__A>(
+                    self,
+                    mut __seq: __A,
+                ) -> _serde::__private::Result<Self::Value, __A::Error>
+                where
+                    __A: _serde::de::SeqAccess<'de>,
+                {
+                    let __field0 = match _serde::de::SeqAccess::next_element::<
+                        Option<Option<String>>,
+                    >(&mut __seq)? {
+                        _serde::__private::Some(__value) => __value,
+                        _serde::__private::None => {
+                            return _serde::__private::Err(
+                                _serde::de::Error::invalid_length(
+                                    0usize,
+                                    &"struct TmpModel with 7 elements",
+                                ),
+                            );
+                        }
+                    };
+                    let __field1 = match _serde::de::SeqAccess::next_element::<
+                        Option<Uuid>,
+                    >(&mut __seq)? {
+                        _serde::__private::Some(__value) => __value,
+                        _serde::__private::None => {
+                            return _serde::__private::Err(
+                                _serde::de::Error::invalid_length(
+                                    1usize,
+                                    &"struct TmpModel with 7 elements",
+                                ),
+                            );
+                        }
+                    };
+                    let __field2 = match _serde::de::SeqAccess::next_element::<
+                        Option<DateTime>,
+                    >(&mut __seq)? {
+                        _serde::__private::Some(__value) => __value,
+                        _serde::__private::None => {
+                            return _serde::__private::Err(
+                                _serde::de::Error::invalid_length(
+                                    2usize,
+                                    &"struct TmpModel with 7 elements",
+                                ),
+                            );
+                        }
+                    };
+                    let __field3 = match _serde::de::SeqAccess::next_element::<
+                        Option<String>,
+                    >(&mut __seq)? {
+                        _serde::__private::Some(__value) => __value,
+                        _serde::__private::None => {
+                            return _serde::__private::Err(
+                                _serde::de::Error::invalid_length(
+                                    3usize,
+                                    &"struct TmpModel with 7 elements",
+                                ),
+                            );
+                        }
+                    };
+                    let __field4 = match _serde::de::SeqAccess::next_element::<
+                        Option<DateTime>,
+                    >(&mut __seq)? {
+                        _serde::__private::Some(__value) => __value,
+                        _serde::__private::None => {
+                            return _serde::__private::Err(
+                                _serde::de::Error::invalid_length(
+                                    4usize,
+                                    &"struct TmpModel with 7 elements",
+                                ),
+                            );
+                        }
+                    };
+                    let __field5 = match _serde::de::SeqAccess::next_element::<
+                        Option<String>,
+                    >(&mut __seq)? {
+                        _serde::__private::Some(__value) => __value,
+                        _serde::__private::None => {
+                            return _serde::__private::Err(
+                                _serde::de::Error::invalid_length(
+                                    5usize,
+                                    &"struct TmpModel with 7 elements",
+                                ),
+                            );
+                        }
+                    };
+                    let __field6 = match _serde::de::SeqAccess::next_element::<
+                        Option<i32>,
+                    >(&mut __seq)? {
+                        _serde::__private::Some(__value) => __value,
+                        _serde::__private::None => {
+                            return _serde::__private::Err(
+                                _serde::de::Error::invalid_length(
+                                    6usize,
+                                    &"struct TmpModel with 7 elements",
+                                ),
+                            );
+                        }
+                    };
+                    _serde::__private::Ok(TmpModel {
+                        name: __field0,
+                        id: __field1,
+                        created_date: __field2,
+                        created_by: __field3,
+                        updated_date: __field4,
+                        updated_by: __field5,
+                        is_delete: __field6,
+                    })
+                }
+                #[inline]
+                fn visit_map<__A>(
+                    self,
+                    mut __map: __A,
+                ) -> _serde::__private::Result<Self::Value, __A::Error>
+                where
+                    __A: _serde::de::MapAccess<'de>,
+                {
+                    let mut __field0: _serde::__private::Option<
+                        Option<Option<String>>,
+                    > = _serde::__private::None;
+                    let mut __field1: _serde::__private::Option<Option<Uuid>> = _serde::__private::None;
+                    let mut __field2: _serde::__private::Option<Option<DateTime>> = _serde::__private::None;
+                    let mut __field3: _serde::__private::Option<Option<String>> = _serde::__private::None;
+                    let mut __field4: _serde::__private::Option<Option<DateTime>> = _serde::__private::None;
+                    let mut __field5: _serde::__private::Option<Option<String>> = _serde::__private::None;
+                    let mut __field6: _serde::__private::Option<Option<i32>> = _serde::__private::None;
+                    while let _serde::__private::Some(__key) = _serde::de::MapAccess::next_key::<
+                        __Field,
+                    >(&mut __map)? {
+                        match __key {
+                            __Field::__field0 => {
+                                if _serde::__private::Option::is_some(&__field0) {
+                                    return _serde::__private::Err(
+                                        <__A::Error as _serde::de::Error>::duplicate_field("name"),
+                                    );
+                                }
+                                __field0 = _serde::__private::Some(
+                                    _serde::de::MapAccess::next_value::<
+                                        Option<Option<String>>,
+                                    >(&mut __map)?,
+                                );
+                            }
+                            __Field::__field1 => {
+                                if _serde::__private::Option::is_some(&__field1) {
+                                    return _serde::__private::Err(
+                                        <__A::Error as _serde::de::Error>::duplicate_field("id"),
+                                    );
+                                }
+                                __field1 = _serde::__private::Some(
+                                    _serde::de::MapAccess::next_value::<
+                                        Option<Uuid>,
+                                    >(&mut __map)?,
+                                );
+                            }
+                            __Field::__field2 => {
+                                if _serde::__private::Option::is_some(&__field2) {
+                                    return _serde::__private::Err(
+                                        <__A::Error as _serde::de::Error>::duplicate_field(
+                                            "created_date",
+                                        ),
+                                    );
+                                }
+                                __field2 = _serde::__private::Some(
+                                    _serde::de::MapAccess::next_value::<
+                                        Option<DateTime>,
+                                    >(&mut __map)?,
+                                );
+                            }
+                            __Field::__field3 => {
+                                if _serde::__private::Option::is_some(&__field3) {
+                                    return _serde::__private::Err(
+                                        <__A::Error as _serde::de::Error>::duplicate_field(
+                                            "created_by",
+                                        ),
+                                    );
+                                }
+                                __field3 = _serde::__private::Some(
+                                    _serde::de::MapAccess::next_value::<
+                                        Option<String>,
+                                    >(&mut __map)?,
+                                );
+                            }
+                            __Field::__field4 => {
+                                if _serde::__private::Option::is_some(&__field4) {
+                                    return _serde::__private::Err(
+                                        <__A::Error as _serde::de::Error>::duplicate_field(
+                                            "updated_date",
+                                        ),
+                                    );
+                                }
+                                __field4 = _serde::__private::Some(
+                                    _serde::de::MapAccess::next_value::<
+                                        Option<DateTime>,
+                                    >(&mut __map)?,
+                                );
+                            }
+                            __Field::__field5 => {
+                                if _serde::__private::Option::is_some(&__field5) {
+                                    return _serde::__private::Err(
+                                        <__A::Error as _serde::de::Error>::duplicate_field(
+                                            "updated_by",
+                                        ),
+                                    );
+                                }
+                                __field5 = _serde::__private::Some(
+                                    _serde::de::MapAccess::next_value::<
+                                        Option<String>,
+                                    >(&mut __map)?,
+                                );
+                            }
+                            __Field::__field6 => {
+                                if _serde::__private::Option::is_some(&__field6) {
+                                    return _serde::__private::Err(
+                                        <__A::Error as _serde::de::Error>::duplicate_field(
+                                            "is_delete",
+                                        ),
+                                    );
+                                }
+                                __field6 = _serde::__private::Some(
+                                    _serde::de::MapAccess::next_value::<
+                                        Option<i32>,
+                                    >(&mut __map)?,
+                                );
+                            }
+                            _ => {
+                                let _ = _serde::de::MapAccess::next_value::<
+                                    _serde::de::IgnoredAny,
+                                >(&mut __map)?;
+                            }
+                        }
+                    }
+                    let __field0 = match __field0 {
+                        _serde::__private::Some(__field0) => __field0,
+                        _serde::__private::None => {
+                            _serde::__private::de::missing_field("name")?
+                        }
+                    };
+                    let __field1 = match __field1 {
+                        _serde::__private::Some(__field1) => __field1,
+                        _serde::__private::None => {
+                            _serde::__private::de::missing_field("id")?
+                        }
+                    };
+                    let __field2 = match __field2 {
+                        _serde::__private::Some(__field2) => __field2,
+                        _serde::__private::None => {
+                            _serde::__private::de::missing_field("created_date")?
+                        }
+                    };
+                    let __field3 = match __field3 {
+                        _serde::__private::Some(__field3) => __field3,
+                        _serde::__private::None => {
+                            _serde::__private::de::missing_field("created_by")?
+                        }
+                    };
+                    let __field4 = match __field4 {
+                        _serde::__private::Some(__field4) => __field4,
+                        _serde::__private::None => {
+                            _serde::__private::de::missing_field("updated_date")?
+                        }
+                    };
+                    let __field5 = match __field5 {
+                        _serde::__private::Some(__field5) => __field5,
+                        _serde::__private::None => {
+                            _serde::__private::de::missing_field("updated_by")?
+                        }
+                    };
+                    let __field6 = match __field6 {
+                        _serde::__private::Some(__field6) => __field6,
+                        _serde::__private::None => {
+                            _serde::__private::de::missing_field("is_delete")?
+                        }
+                    };
+                    _serde::__private::Ok(TmpModel {
+                        name: __field0,
+                        id: __field1,
+                        created_date: __field2,
+                        created_by: __field3,
+                        updated_date: __field4,
+                        updated_by: __field5,
+                        is_delete: __field6,
+                    })
+                }
+            }
+            #[doc(hidden)]
+            const FIELDS: &'static [&'static str] = &[
+                "name",
+                "id",
+                "created_date",
+                "created_by",
+                "updated_date",
+                "updated_by",
+                "is_delete",
+            ];
+            _serde::Deserializer::deserialize_struct(
+                __deserializer,
+                "TmpModel",
+                FIELDS,
+                __Visitor {
+                    marker: _serde::__private::PhantomData::<TmpModel>,
+                    lifetime: _serde::__private::PhantomData,
+                },
+            )
+        }
+    }
+};
 use sea_orm::PaginatorTrait;
 use serde_json::Value;
 #[automatically_derived]
@@ -975,6 +1492,12 @@ impl TmpModel {
         C: sea_orm::entity::prelude::ConnectionTrait,
     {
         self.into_active_model().save(db).await
+    }
+    pub async fn insert<C>(self, db: &C) -> Result<Model, DbErr>
+    where
+        C: sea_orm::entity::prelude::ConnectionTrait,
+    {
+        self.into_active_model().insert(db).await
     }
     /**
       根据TMP的字段值构建查询条件
@@ -1283,26 +1806,25 @@ impl axum::response::IntoResponse for Model {
     }
 }
 pub fn add_route(
-    r: axum::Router<DatabaseConnection>,
-    path: Option<String>,
-) -> axum::Router<DatabaseConnection> {
-    let path = path
-        .unwrap_or(
-            ::alloc::__export::must_use({
-                ::alloc::fmt::format(format_args!("/{0}", "Model"))
-            }),
-        );
-    r.route(path.as_str(), axum::routing::post(create))
+    r: axum::Router<sea_orm::DatabaseConnection>,
+    path: &str,
+) -> axum::Router<sea_orm::DatabaseConnection> {
+    if path.is_empty() {
+        {
+            ::core::panicking::panic_fmt(format_args!("path is empty"));
+        }
+    }
+    r.route(path, axum::routing::post(create))
 }
 pub async fn create(
     state: axum::extract::State<sea_orm::DatabaseConnection>,
-    form: axum::extract::Form<Model>,
+    form: axum::extract::Form<TmpModel>,
 ) -> Result<Model, (axum::http::StatusCode, String)> {
     let db: &DatabaseConnection = &state;
     if let Ok(rlt) = form.0.into_active_model().insert(db).await {
         return Ok(rlt);
     }
-    return Err((axum::http::StatusCode::FORBIDDEN, "创建失败".into()));
+    Err((axum::http::StatusCode::FORBIDDEN, "创建失败".into()))
 }
 #[automatically_derived]
 impl ::core::cmp::Eq for Model {
@@ -2100,9 +2622,9 @@ pub const test_expand_model_save: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
-        start_line: 98usize,
+        start_line: 100usize,
         start_col: 4usize,
-        end_line: 98usize,
+        end_line: 100usize,
         end_col: 26usize,
         compile_fail: false,
         no_run: false,
@@ -2162,9 +2684,9 @@ pub const test_expand_model_del: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
-        start_line: 128usize,
+        start_line: 130usize,
         start_col: 4usize,
-        end_line: 128usize,
+        end_line: 130usize,
         end_col: 25usize,
         compile_fail: false,
         no_run: false,
@@ -2214,9 +2736,9 @@ pub const test_expand_model_build_query: test::TestDescAndFn = test::TestDescAnd
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
-        start_line: 150usize,
+        start_line: 152usize,
         start_col: 4usize,
-        end_line: 150usize,
+        end_line: 152usize,
         end_col: 33usize,
         compile_fail: false,
         no_run: false,
@@ -2252,9 +2774,9 @@ pub const test_expand_model_find: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
-        start_line: 167usize,
+        start_line: 169usize,
         start_col: 4usize,
-        end_line: 167usize,
+        end_line: 169usize,
         end_col: 26usize,
         compile_fail: false,
         no_run: false,
@@ -2317,9 +2839,9 @@ pub const test_expand_model_into_insert: test::TestDescAndFn = test::TestDescAnd
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
-        start_line: 208usize,
+        start_line: 210usize,
         start_col: 4usize,
-        end_line: 208usize,
+        end_line: 210usize,
         end_col: 33usize,
         compile_fail: false,
         no_run: false,
@@ -2374,9 +2896,9 @@ pub const test_expand_model_into_save: test::TestDescAndFn = test::TestDescAndFn
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
-        start_line: 220usize,
+        start_line: 222usize,
         start_col: 4usize,
-        end_line: 220usize,
+        end_line: 222usize,
         end_col: 31usize,
         compile_fail: false,
         no_run: false,
@@ -2446,9 +2968,9 @@ pub const test_expand_model_into_delete: test::TestDescAndFn = test::TestDescAnd
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
-        start_line: 262usize,
+        start_line: 264usize,
         start_col: 4usize,
-        end_line: 262usize,
+        end_line: 264usize,
         end_col: 33usize,
         compile_fail: false,
         no_run: false,
@@ -2485,7 +3007,7 @@ fn test_expand_model_into_delete() {
 }
 fn init_test() -> (DatabaseConnection, &'static tokio::runtime::Runtime) {
     tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::DEBUG)
+        .with_max_level(tracing::Level::TRACE)
         .with_test_writer()
         .init();
     let db = light_common::conf::get_sqlite_conn().expect("connect db failed");
@@ -2521,9 +3043,9 @@ pub const test: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
-        start_line: 314usize,
+        start_line: 316usize,
         start_col: 4usize,
-        end_line: 314usize,
+        end_line: 316usize,
         end_col: 8usize,
         compile_fail: false,
         no_run: false,
@@ -2552,9 +3074,9 @@ pub const test_axum: test::TestDescAndFn = test::TestDescAndFn {
         ignore: false,
         ignore_message: ::core::option::Option::None,
         source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
-        start_line: 323usize,
+        start_line: 325usize,
         start_col: 4usize,
-        end_line: 323usize,
+        end_line: 325usize,
         end_col: 13usize,
         compile_fail: false,
         no_run: false,
@@ -2564,8 +3086,339 @@ pub const test_axum: test::TestDescAndFn = test::TestDescAndFn {
     testfn: test::StaticTestFn(#[coverage(off)] || test::assert_test_result(test_axum())),
 };
 fn test_axum() {
-    let string = String::new();
-    let s = string.as_str();
+    let (db, rt) = init_test();
+    rt.block_on(async move {
+        let app = Router::new();
+        let app: Router<DatabaseConnection> = add_route(app, "/api/test");
+        let app = app.route("/hello", get(|| async { "Hello!" }));
+        {
+            use ::tracing::__macro_support::Callsite as _;
+            static __CALLSITE: ::tracing::callsite::DefaultCallsite = {
+                static META: ::tracing::Metadata<'static> = {
+                    ::tracing_core::metadata::Metadata::new(
+                        "event src-tauri\\light_macro\\tests\\test_expand_model.rs:332",
+                        "test_expand_model",
+                        ::tracing::Level::TRACE,
+                        ::tracing_core::__macro_support::Option::Some(
+                            "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+                        ),
+                        ::tracing_core::__macro_support::Option::Some(332u32),
+                        ::tracing_core::__macro_support::Option::Some(
+                            "test_expand_model",
+                        ),
+                        ::tracing_core::field::FieldSet::new(
+                            &["message"],
+                            ::tracing_core::callsite::Identifier(&__CALLSITE),
+                        ),
+                        ::tracing::metadata::Kind::EVENT,
+                    )
+                };
+                ::tracing::callsite::DefaultCallsite::new(&META)
+            };
+            let enabled = ::tracing::Level::TRACE
+                <= ::tracing::level_filters::STATIC_MAX_LEVEL
+                && ::tracing::Level::TRACE
+                    <= ::tracing::level_filters::LevelFilter::current()
+                && {
+                    let interest = __CALLSITE.interest();
+                    !interest.is_never()
+                        && ::tracing::__macro_support::__is_enabled(
+                            __CALLSITE.metadata(),
+                            interest,
+                        )
+                };
+            if enabled {
+                (|value_set: ::tracing::field::ValueSet| {
+                    let meta = __CALLSITE.metadata();
+                    ::tracing::Event::dispatch(meta, &value_set);
+                    if match ::tracing::Level::TRACE {
+                        ::tracing::Level::ERROR => ::tracing::log::Level::Error,
+                        ::tracing::Level::WARN => ::tracing::log::Level::Warn,
+                        ::tracing::Level::INFO => ::tracing::log::Level::Info,
+                        ::tracing::Level::DEBUG => ::tracing::log::Level::Debug,
+                        _ => ::tracing::log::Level::Trace,
+                    } <= ::tracing::log::STATIC_MAX_LEVEL
+                    {
+                        if !::tracing::dispatcher::has_been_set() {
+                            {
+                                use ::tracing::log;
+                                let level = match ::tracing::Level::TRACE {
+                                    ::tracing::Level::ERROR => ::tracing::log::Level::Error,
+                                    ::tracing::Level::WARN => ::tracing::log::Level::Warn,
+                                    ::tracing::Level::INFO => ::tracing::log::Level::Info,
+                                    ::tracing::Level::DEBUG => ::tracing::log::Level::Debug,
+                                    _ => ::tracing::log::Level::Trace,
+                                };
+                                if level <= log::max_level() {
+                                    let meta = __CALLSITE.metadata();
+                                    let log_meta = log::Metadata::builder()
+                                        .level(level)
+                                        .target(meta.target())
+                                        .build();
+                                    let logger = log::logger();
+                                    if logger.enabled(&log_meta) {
+                                        ::tracing::__macro_support::__tracing_log(
+                                            meta,
+                                            logger,
+                                            log_meta,
+                                            &value_set,
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            {}
+                        }
+                    } else {
+                        {}
+                    };
+                })({
+                    #[allow(unused_imports)]
+                    use ::tracing::field::{debug, display, Value};
+                    let mut iter = __CALLSITE.metadata().fields().iter();
+                    __CALLSITE
+                        .metadata()
+                        .fields()
+                        .value_set(
+                            &[
+                                (
+                                    &::tracing::__macro_support::Iterator::next(&mut iter)
+                                        .expect("FieldSet corrupted (this is a bug)"),
+                                    ::tracing::__macro_support::Option::Some(
+                                        &format_args!("route: {0:?}", app) as &dyn Value,
+                                    ),
+                                ),
+                            ],
+                        )
+                });
+            } else {
+                if match ::tracing::Level::TRACE {
+                    ::tracing::Level::ERROR => ::tracing::log::Level::Error,
+                    ::tracing::Level::WARN => ::tracing::log::Level::Warn,
+                    ::tracing::Level::INFO => ::tracing::log::Level::Info,
+                    ::tracing::Level::DEBUG => ::tracing::log::Level::Debug,
+                    _ => ::tracing::log::Level::Trace,
+                } <= ::tracing::log::STATIC_MAX_LEVEL
+                {
+                    if !::tracing::dispatcher::has_been_set() {
+                        {
+                            use ::tracing::log;
+                            let level = match ::tracing::Level::TRACE {
+                                ::tracing::Level::ERROR => ::tracing::log::Level::Error,
+                                ::tracing::Level::WARN => ::tracing::log::Level::Warn,
+                                ::tracing::Level::INFO => ::tracing::log::Level::Info,
+                                ::tracing::Level::DEBUG => ::tracing::log::Level::Debug,
+                                _ => ::tracing::log::Level::Trace,
+                            };
+                            if level <= log::max_level() {
+                                let meta = __CALLSITE.metadata();
+                                let log_meta = log::Metadata::builder()
+                                    .level(level)
+                                    .target(meta.target())
+                                    .build();
+                                let logger = log::logger();
+                                if logger.enabled(&log_meta) {
+                                    ::tracing::__macro_support::__tracing_log(
+                                        meta,
+                                        logger,
+                                        log_meta,
+                                        &{
+                                            #[allow(unused_imports)]
+                                            use ::tracing::field::{debug, display, Value};
+                                            let mut iter = __CALLSITE.metadata().fields().iter();
+                                            __CALLSITE
+                                                .metadata()
+                                                .fields()
+                                                .value_set(
+                                                    &[
+                                                        (
+                                                            &::tracing::__macro_support::Iterator::next(&mut iter)
+                                                                .expect("FieldSet corrupted (this is a bug)"),
+                                                            ::tracing::__macro_support::Option::Some(
+                                                                &format_args!("route: {0:?}", app) as &dyn Value,
+                                                            ),
+                                                        ),
+                                                    ],
+                                                )
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        {}
+                    }
+                } else {
+                    {}
+                };
+            }
+        };
+        let url = "0.0.0.0:8989";
+        let listener = tokio::net::TcpListener::bind(url).await.unwrap();
+        {
+            use ::tracing::__macro_support::Callsite as _;
+            static __CALLSITE: ::tracing::callsite::DefaultCallsite = {
+                static META: ::tracing::Metadata<'static> = {
+                    ::tracing_core::metadata::Metadata::new(
+                        "event src-tauri\\light_macro\\tests\\test_expand_model.rs:335",
+                        "test_expand_model",
+                        ::tracing::Level::DEBUG,
+                        ::tracing_core::__macro_support::Option::Some(
+                            "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+                        ),
+                        ::tracing_core::__macro_support::Option::Some(335u32),
+                        ::tracing_core::__macro_support::Option::Some(
+                            "test_expand_model",
+                        ),
+                        ::tracing_core::field::FieldSet::new(
+                            &["message"],
+                            ::tracing_core::callsite::Identifier(&__CALLSITE),
+                        ),
+                        ::tracing::metadata::Kind::EVENT,
+                    )
+                };
+                ::tracing::callsite::DefaultCallsite::new(&META)
+            };
+            let enabled = ::tracing::Level::DEBUG
+                <= ::tracing::level_filters::STATIC_MAX_LEVEL
+                && ::tracing::Level::DEBUG
+                    <= ::tracing::level_filters::LevelFilter::current()
+                && {
+                    let interest = __CALLSITE.interest();
+                    !interest.is_never()
+                        && ::tracing::__macro_support::__is_enabled(
+                            __CALLSITE.metadata(),
+                            interest,
+                        )
+                };
+            if enabled {
+                (|value_set: ::tracing::field::ValueSet| {
+                    let meta = __CALLSITE.metadata();
+                    ::tracing::Event::dispatch(meta, &value_set);
+                    if match ::tracing::Level::DEBUG {
+                        ::tracing::Level::ERROR => ::tracing::log::Level::Error,
+                        ::tracing::Level::WARN => ::tracing::log::Level::Warn,
+                        ::tracing::Level::INFO => ::tracing::log::Level::Info,
+                        ::tracing::Level::DEBUG => ::tracing::log::Level::Debug,
+                        _ => ::tracing::log::Level::Trace,
+                    } <= ::tracing::log::STATIC_MAX_LEVEL
+                    {
+                        if !::tracing::dispatcher::has_been_set() {
+                            {
+                                use ::tracing::log;
+                                let level = match ::tracing::Level::DEBUG {
+                                    ::tracing::Level::ERROR => ::tracing::log::Level::Error,
+                                    ::tracing::Level::WARN => ::tracing::log::Level::Warn,
+                                    ::tracing::Level::INFO => ::tracing::log::Level::Info,
+                                    ::tracing::Level::DEBUG => ::tracing::log::Level::Debug,
+                                    _ => ::tracing::log::Level::Trace,
+                                };
+                                if level <= log::max_level() {
+                                    let meta = __CALLSITE.metadata();
+                                    let log_meta = log::Metadata::builder()
+                                        .level(level)
+                                        .target(meta.target())
+                                        .build();
+                                    let logger = log::logger();
+                                    if logger.enabled(&log_meta) {
+                                        ::tracing::__macro_support::__tracing_log(
+                                            meta,
+                                            logger,
+                                            log_meta,
+                                            &value_set,
+                                        )
+                                    }
+                                }
+                            }
+                        } else {
+                            {}
+                        }
+                    } else {
+                        {}
+                    };
+                })({
+                    #[allow(unused_imports)]
+                    use ::tracing::field::{debug, display, Value};
+                    let mut iter = __CALLSITE.metadata().fields().iter();
+                    __CALLSITE
+                        .metadata()
+                        .fields()
+                        .value_set(
+                            &[
+                                (
+                                    &::tracing::__macro_support::Iterator::next(&mut iter)
+                                        .expect("FieldSet corrupted (this is a bug)"),
+                                    ::tracing::__macro_support::Option::Some(
+                                        &format_args!("listen on {0}", url) as &dyn Value,
+                                    ),
+                                ),
+                            ],
+                        )
+                });
+            } else {
+                if match ::tracing::Level::DEBUG {
+                    ::tracing::Level::ERROR => ::tracing::log::Level::Error,
+                    ::tracing::Level::WARN => ::tracing::log::Level::Warn,
+                    ::tracing::Level::INFO => ::tracing::log::Level::Info,
+                    ::tracing::Level::DEBUG => ::tracing::log::Level::Debug,
+                    _ => ::tracing::log::Level::Trace,
+                } <= ::tracing::log::STATIC_MAX_LEVEL
+                {
+                    if !::tracing::dispatcher::has_been_set() {
+                        {
+                            use ::tracing::log;
+                            let level = match ::tracing::Level::DEBUG {
+                                ::tracing::Level::ERROR => ::tracing::log::Level::Error,
+                                ::tracing::Level::WARN => ::tracing::log::Level::Warn,
+                                ::tracing::Level::INFO => ::tracing::log::Level::Info,
+                                ::tracing::Level::DEBUG => ::tracing::log::Level::Debug,
+                                _ => ::tracing::log::Level::Trace,
+                            };
+                            if level <= log::max_level() {
+                                let meta = __CALLSITE.metadata();
+                                let log_meta = log::Metadata::builder()
+                                    .level(level)
+                                    .target(meta.target())
+                                    .build();
+                                let logger = log::logger();
+                                if logger.enabled(&log_meta) {
+                                    ::tracing::__macro_support::__tracing_log(
+                                        meta,
+                                        logger,
+                                        log_meta,
+                                        &{
+                                            #[allow(unused_imports)]
+                                            use ::tracing::field::{debug, display, Value};
+                                            let mut iter = __CALLSITE.metadata().fields().iter();
+                                            __CALLSITE
+                                                .metadata()
+                                                .fields()
+                                                .value_set(
+                                                    &[
+                                                        (
+                                                            &::tracing::__macro_support::Iterator::next(&mut iter)
+                                                                .expect("FieldSet corrupted (this is a bug)"),
+                                                            ::tracing::__macro_support::Option::Some(
+                                                                &format_args!("listen on {0}", url) as &dyn Value,
+                                                            ),
+                                                        ),
+                                                    ],
+                                                )
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        {}
+                    }
+                } else {
+                    {}
+                };
+            }
+        };
+        axum::serve(listener, app.with_state(db)).await.expect("err start web server");
+    })
 }
 #[rustc_main]
 #[coverage(off)]

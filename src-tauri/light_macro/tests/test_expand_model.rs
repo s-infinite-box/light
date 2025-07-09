@@ -1,3 +1,4 @@
+use axum::routing::get;
 use axum::Router;
 use light_macro::DeriveLightModel;
 use sea_orm::entity::prelude::*;
@@ -285,7 +286,7 @@ fn test_expand_model_into_delete() {
 
 fn init_test() -> (DatabaseConnection, &'static tokio::runtime::Runtime) {
   tracing_subscriber::fmt()
-    .with_max_level(tracing::Level::DEBUG)
+    .with_max_level(tracing::Level::TRACE)
     .with_test_writer()
     .init();
   let db = light_common::conf::get_sqlite_conn().expect("connect db failed");
@@ -325,8 +326,13 @@ fn test_axum() {
   let (db, rt) = init_test();
   rt.block_on(async move {
     let app = Router::new();
-    let app: Router<DatabaseConnection> = add_route(app, None);
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:8989").await.unwrap();
+    // let app: Router<DatabaseConnection> = add_route(app, None);
+    let app: Router<DatabaseConnection> = add_route(app, "/api/test");
+    let app = app.route("/hello", get(|| async { "Hello!" }));
+    tracing::trace!("route: {:?}", app);
+    let url = "0.0.0.0:8989";
+    let listener = tokio::net::TcpListener::bind(url).await.unwrap();
+    tracing::debug!("listen on {}", url);
     axum::serve(listener, app.with_state(db))
       .await
       .expect("err start web server");
