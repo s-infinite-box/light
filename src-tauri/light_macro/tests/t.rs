@@ -8,6 +8,11 @@ use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
 use sea_orm::{DatabaseBackend, DeleteResult, QueryTrait, Statement, Unchanged};
 use serde::{Deserialize, Serialize};
+/// ## 测试Derive宏：DeriveLightModel
+/// ### 查看生成的代码，包括sea-orm宏生成的代码，以及light_macro生成的代码
+/// ```bash
+/// cargo expand --test  test_expand_model > t.rs
+/// ```
 pub struct Entity;
 #[automatically_derived]
 impl ::core::marker::Copy for Entity {}
@@ -971,10 +976,11 @@ impl TmpModel {
     {
         self.into_active_model().save(db).await
     }
-    /**根据TMP的字段值构建查询条件，
-None ==> is Null
-String ==> Like
-oth ==> eq*/
+    /**
+      根据TMP的字段值构建查询条件
+      None ==> is Null
+      String ==> Like
+      other ==> eq*/
     pub fn build_find_sts(self) -> (Select<Entity>) {
         let mut select = Entity::find();
         if let Some(vv) = self.id {
@@ -1007,7 +1013,7 @@ oth ==> eq*/
         }
         select
     }
-    ///
+    /// 分页查询
     pub async fn page<C>(
         self,
         db: &C,
@@ -1269,6 +1275,34 @@ impl sea_orm::entity::prelude::ActiveModelBehavior for ActiveModel {
             #[allow(unreachable_code)] __ret
         })
     }
+}
+use sea_orm::IntoActiveModel;
+impl axum::response::IntoResponse for Model {
+    fn into_response(self) -> axum::response::Response {
+        serde_json::to_string(&self).unwrap().into_response()
+    }
+}
+pub fn add_route(
+    r: axum::Router<DatabaseConnection>,
+    path: Option<String>,
+) -> axum::Router<DatabaseConnection> {
+    let path = path
+        .unwrap_or(
+            ::alloc::__export::must_use({
+                ::alloc::fmt::format(format_args!("/{0}", "Model"))
+            }),
+        );
+    r.route(path.as_str(), axum::routing::post(create))
+}
+pub async fn create(
+    state: axum::extract::State<sea_orm::DatabaseConnection>,
+    form: axum::extract::Form<Model>,
+) -> Result<Model, (axum::http::StatusCode, String)> {
+    let db: &DatabaseConnection = &state;
+    if let Ok(rlt) = form.0.into_active_model().insert(db).await {
+        return Ok(rlt);
+    }
+    return Err((axum::http::StatusCode::FORBIDDEN, "创建失败".into()));
 }
 #[automatically_derived]
 impl ::core::cmp::Eq for Model {
@@ -2065,10 +2099,10 @@ pub const test_expand_model_save: test::TestDescAndFn = test::TestDescAndFn {
         name: test::StaticTestName("test_expand_model_save"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "src-tauri\\light_macro\\tests\\lib_test.rs",
-        start_line: 92usize,
+        source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+        start_line: 98usize,
         start_col: 4usize,
-        end_line: 92usize,
+        end_line: 98usize,
         end_col: 26usize,
         compile_fail: false,
         no_run: false,
@@ -2127,10 +2161,10 @@ pub const test_expand_model_del: test::TestDescAndFn = test::TestDescAndFn {
         name: test::StaticTestName("test_expand_model_del"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "src-tauri\\light_macro\\tests\\lib_test.rs",
-        start_line: 122usize,
+        source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+        start_line: 128usize,
         start_col: 4usize,
-        end_line: 122usize,
+        end_line: 128usize,
         end_col: 25usize,
         compile_fail: false,
         no_run: false,
@@ -2179,10 +2213,10 @@ pub const test_expand_model_build_query: test::TestDescAndFn = test::TestDescAnd
         name: test::StaticTestName("test_expand_model_build_query"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "src-tauri\\light_macro\\tests\\lib_test.rs",
-        start_line: 144usize,
+        source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+        start_line: 150usize,
         start_col: 4usize,
-        end_line: 144usize,
+        end_line: 150usize,
         end_col: 33usize,
         compile_fail: false,
         no_run: false,
@@ -2195,13 +2229,13 @@ pub const test_expand_model_build_query: test::TestDescAndFn = test::TestDescAnd
     ),
 };
 fn test_expand_model_build_query() {
-    let mut a_model = TmpModel::new_insert_model(Some("name".into()));
-    a_model.created_by = Some("1".into());
-    a_model.created_date = Some(chrono::Local::now().naive_local());
+    let (db, rt) = init_test();
+    let mut a_model = TmpModel::new_insert_model(Some("ame".into()));
+    a_model.created_by = Some("HT-WIN1".into());
     let select = a_model.clone().build_find_sts();
-    let sql = select.clone().build(DatabaseBackend::Sqlite).to_string();
+    let result = rt.block_on(async { select.all(&db).await.unwrap() });
     {
-        ::std::io::_print(format_args!("sql:{0}\n", sql));
+        ::std::io::_print(format_args!("len:{0}, result:{1:?}\n", result.len(), result));
     };
     a_model.name = Some(None);
     let sql = a_model.build_find_sts().build(DatabaseBackend::Sqlite).to_string();
@@ -2217,10 +2251,10 @@ pub const test_expand_model_find: test::TestDescAndFn = test::TestDescAndFn {
         name: test::StaticTestName("test_expand_model_find"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "src-tauri\\light_macro\\tests\\lib_test.rs",
-        start_line: 160usize,
+        source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+        start_line: 167usize,
         start_col: 4usize,
-        end_line: 160usize,
+        end_line: 167usize,
         end_col: 26usize,
         compile_fail: false,
         no_run: false,
@@ -2282,10 +2316,10 @@ pub const test_expand_model_into_insert: test::TestDescAndFn = test::TestDescAnd
         name: test::StaticTestName("test_expand_model_into_insert"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "src-tauri\\light_macro\\tests\\lib_test.rs",
-        start_line: 201usize,
+        source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+        start_line: 208usize,
         start_col: 4usize,
-        end_line: 201usize,
+        end_line: 208usize,
         end_col: 33usize,
         compile_fail: false,
         no_run: false,
@@ -2339,10 +2373,10 @@ pub const test_expand_model_into_save: test::TestDescAndFn = test::TestDescAndFn
         name: test::StaticTestName("test_expand_model_into_save"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "src-tauri\\light_macro\\tests\\lib_test.rs",
-        start_line: 213usize,
+        source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+        start_line: 220usize,
         start_col: 4usize,
-        end_line: 213usize,
+        end_line: 220usize,
         end_col: 31usize,
         compile_fail: false,
         no_run: false,
@@ -2411,10 +2445,10 @@ pub const test_expand_model_into_delete: test::TestDescAndFn = test::TestDescAnd
         name: test::StaticTestName("test_expand_model_into_delete"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "src-tauri\\light_macro\\tests\\lib_test.rs",
-        start_line: 255usize,
+        source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+        start_line: 262usize,
         start_col: 4usize,
-        end_line: 255usize,
+        end_line: 262usize,
         end_col: 33usize,
         compile_fail: false,
         no_run: false,
@@ -2450,6 +2484,10 @@ fn test_expand_model_into_delete() {
     });
 }
 fn init_test() -> (DatabaseConnection, &'static tokio::runtime::Runtime) {
+    tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::DEBUG)
+        .with_test_writer()
+        .init();
     let db = light_common::conf::get_sqlite_conn().expect("connect db failed");
     let rt = &light_common::constants::RUN_TIEM;
     rt.block_on(async {
@@ -2482,10 +2520,10 @@ pub const test: test::TestDescAndFn = test::TestDescAndFn {
         name: test::StaticTestName("test"),
         ignore: false,
         ignore_message: ::core::option::Option::None,
-        source_file: "src-tauri\\light_macro\\tests\\lib_test.rs",
-        start_line: 303usize,
+        source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+        start_line: 314usize,
         start_col: 4usize,
-        end_line: 303usize,
+        end_line: 314usize,
         end_col: 8usize,
         compile_fail: false,
         no_run: false,
@@ -2505,6 +2543,30 @@ fn test() {
         ::std::io::_print(format_args!("{0:?}\n", insert_model));
     }
 }
+extern crate test;
+#[rustc_test_marker = "test_axum"]
+#[doc(hidden)]
+pub const test_axum: test::TestDescAndFn = test::TestDescAndFn {
+    desc: test::TestDesc {
+        name: test::StaticTestName("test_axum"),
+        ignore: false,
+        ignore_message: ::core::option::Option::None,
+        source_file: "src-tauri\\light_macro\\tests\\test_expand_model.rs",
+        start_line: 323usize,
+        start_col: 4usize,
+        end_line: 323usize,
+        end_col: 13usize,
+        compile_fail: false,
+        no_run: false,
+        should_panic: test::ShouldPanic::No,
+        test_type: test::TestType::IntegrationTest,
+    },
+    testfn: test::StaticTestFn(#[coverage(off)] || test::assert_test_result(test_axum())),
+};
+fn test_axum() {
+    let string = String::new();
+    let s = string.as_str();
+}
 #[rustc_main]
 #[coverage(off)]
 #[doc(hidden)]
@@ -2513,6 +2575,7 @@ pub fn main() -> () {
     test::test_main_static(
         &[
             &test,
+            &test_axum,
             &test_expand_model_build_query,
             &test_expand_model_del,
             &test_expand_model_find,

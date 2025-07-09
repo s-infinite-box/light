@@ -16,7 +16,7 @@ chrono = { workspace = true }
 anyhow = { workspace = true }
 tokio = { workspace = true }
 uuid = { workspace = true }
-# rocket
+# web server
 axum = { workspace = true }
 tracing-subscriber = { workspace = true }
 tracing = { workspace = true }

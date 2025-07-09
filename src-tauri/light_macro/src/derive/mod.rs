@@ -45,20 +45,38 @@ pub fn expand_light_model(ident: Ident, data: Data) -> syn::Result<TokenStream> 
   // ActiveModelBehavior 公共实现，
   rlt = common_proc(rlt);
   // axum
-  rlt = axum_expand(rlt);
+  rlt = axum_expand(rlt, ident);
   Ok(rlt)
 }
 
-fn axum_expand(input: TokenStream) -> TokenStream {
+fn axum_expand(input: TokenStream, ident: Ident) -> TokenStream {
   quote!(
     #input
 
-    pub async fn create_post(
-      state: State<AppState>,
-      form: Form<post::Model>,
-    ) -> Result<&'static str, (StatusCode, &'static str)> {
-      OK("success")
+    use sea_orm::IntoActiveModel;
+
+    impl axum::response::IntoResponse for Model {
+      fn into_response(self) -> axum::response::Response {
+          serde_json::to_string(&self).unwrap().into_response()
+      }
     }
+
+    pub fn add_route(r: axum::Router<DatabaseConnection>, path: Option<String>) -> axum::Router<DatabaseConnection>{
+      let path = path.unwrap_or(format!("/{}",stringify!(#ident)));
+      r.route(path.as_str(),axum::routing::post(create))
+    }
+
+    pub async fn create(
+      state: axum::extract::State<sea_orm::DatabaseConnection>,
+      form: axum::extract::Form<Model>,
+    ) -> Result<Model, (axum::http::StatusCode, String)> {
+      let db: &DatabaseConnection = &state;
+      if let Ok(rlt) = form.0.into_active_model().insert(db).await{
+          return Ok(rlt);
+      }
+      return Err((axum::http::StatusCode::FORBIDDEN, "创建失败".into()));
+    }
+
   )
 }
 

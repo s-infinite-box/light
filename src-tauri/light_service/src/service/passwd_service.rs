@@ -1,4 +1,5 @@
 use crate::entity::passwd::{ActiveModel, Column, Entity, Model};
+use sea_orm::entity::prelude::*;
 use sea_orm::{ActiveModelBehavior, QueryFilter};
 use sea_orm::{
   ActiveModelTrait, ColumnTrait, DatabaseConnection, DbErr, DeleteResult, EntityTrait,

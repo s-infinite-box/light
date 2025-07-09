@@ -1,3 +1,4 @@
+use axum::Router;
 use light_macro::DeriveLightModel;
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
@@ -7,7 +8,7 @@ use serde::{Deserialize, Serialize};
 /// ## 测试Derive宏：DeriveLightModel
 /// ### 查看生成的代码，包括sea-orm宏生成的代码，以及light_macro生成的代码
 /// ```bash
-/// cargo expand --test  lib_test > tmp.rs
+/// cargo expand --test  test_expand_model > t.rs
 /// ```
 
 #[derive(Copy, Clone, Default, Debug, DeriveEntity)]
@@ -317,4 +318,17 @@ fn test() {
   clone.id = Some(Uuid::new_v4());
   println!("{:?}", clone);
   println!("{:?}", insert_model)
+}
+
+#[test]
+fn test_axum() {
+  let (db, rt) = init_test();
+  rt.block_on(async move {
+    let app = Router::new();
+    let app: Router<DatabaseConnection> = add_route(app, None);
+    let listener = tokio::net::TcpListener::bind("0.0.0.0:8989").await.unwrap();
+    axum::serve(listener, app.with_state(db))
+      .await
+      .expect("err start web server");
+  })
 }
