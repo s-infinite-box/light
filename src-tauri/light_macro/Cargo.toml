@@ -15,7 +15,7 @@ sea-orm = { workspace = true }
 serde_json = { workspace = true }
 serde = { workspace = true }
 chrono = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros"] }
 light_common = { path = "../light_common" }
 heck = { workspace = true }
 tracing = { workspace = true }

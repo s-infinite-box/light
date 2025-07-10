@@ -3420,6 +3420,8 @@ fn test_axum() {
         axum::serve(listener, app.with_state(db)).await.expect("err start web server");
     })
 }
+
+
 #[rustc_main]
 #[coverage(off)]
 #[doc(hidden)]
