@@ -59,10 +59,7 @@ sea-orm = { version = "1", features = [
     "sqlx-sqlite",
     "debug-print",
     "runtime-tokio-rustls",
-    "macros", #  procedural macros for your convenience
-    "with-json", # support serde-json types
-    "with-uuid",
-    "with-chrono",
+    "default", #  procedural macros for your convenience
 ] }
 
 # macro
