@@ -73,12 +73,15 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
       form: axum::extract::Form<#expand_model_name>,
     ) -> Result<Model, (axum::http::StatusCode, String)> {
       let db: &DatabaseConnection = &state;
-      if let Ok(rlt) = form.0.into_active_model().insert(db).await{
-          return Ok(rlt);
+      let rlt = form.0.into_active_model().insert(db).await;
+      match rlt {
+        Ok(rlt) => Ok(rlt),
+        Err(e) => {
+          tracing::error!("create_by_form err; err:{:?}", e);
+          Err((axum::http::StatusCode::FORBIDDEN, "创建失败:".into()))
+        }
       }
-      Err((axum::http::StatusCode::FORBIDDEN, "创建失败".into()))
     }
-
   )
 }
 

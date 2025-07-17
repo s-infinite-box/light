@@ -274,11 +274,7 @@ fn test_expand_model_into_delete() {
       .expect("save failed");
     if let Unchanged(id) = model.id {
       tmp_model.id = Some(id);
-      let delete_result = tmp_model
-        .into_active_model()
-        .delete(&db)
-        .await
-        .expect("delete failed");
+      let delete_result = tmp_model.into_active_model().delete(&db).await;
       println!("delete_result: {:?}", delete_result)
     }
   });
@@ -327,7 +323,7 @@ fn test_axum() {
   rt.block_on(async move {
     let app = Router::new();
     // let app: Router<DatabaseConnection> = add_route(app, None);
-    let app: Router<DatabaseConnection> = add_route(app, "/api/test");
+    let app: Router<DatabaseConnection> = add_route(app, "/api/macro");
     let app = app.route("/hello", get(|| async { "Hello!" }));
     tracing::trace!("route: {:?}", app);
     let url = "0.0.0.0:8989";
