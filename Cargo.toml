@@ -50,7 +50,7 @@ tokio = { version = "1", features = ["full"] }
 once_cell = "1.21"
 
 # web-server
-axum = { version = "0.8" }
+axum = { version = "*" }
 
 # db
 chrono = { version = "0.4", features = ["serde"] }

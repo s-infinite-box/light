@@ -10,12 +10,12 @@ extern crate test;
 extern crate test;
 extern crate test;
 extern crate test;
-#[prelude_import]
-use std::prelude::rust_2024::*;
 use axum::routing::get;
 use axum::Router;
 use sea_orm::entity::prelude::*;
 use sea_orm::{DatabaseBackend, DeleteResult, QueryTrait, Statement, Unchanged};
+#[prelude_import]
+use std::prelude::rust_2024::*;
 /// ## 测试Derive宏：DeriveLightModel
 /// ### 查看生成的代码，包括sea-orm宏生成的代码，以及light_macro生成的代码
 /// ```bash
@@ -2414,7 +2414,7 @@ pub const test_expand_model_save: test::TestDescAndFn = test::TestDescAndFn {
 };
 fn test_expand_model_save() {
   let (db, rt) = init_test();
-  let tmp_model = TmpModel::new();
+  let tmp_model = crate::TmpModel::new();
   rt.block_on(async {
     let active_model = tmp_model.save(&db).await.expect("save failed");
     if let ActiveModel {
