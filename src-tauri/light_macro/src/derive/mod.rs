@@ -311,6 +311,55 @@ fn expand_model(
         select
       }
 
+      #[doc = r"
+      根据TMP的字段值构建查询条件
+      None ==> is Null
+      String ==> Like
+      other ==> eq"]
+      pub fn build_delete_sts(self) -> (sea_orm::DeleteMany<Entity>) {
+        let mut sts = sea_orm::Delete::many(Entity);
+        // 非Option字段 非string字段，精确匹配
+        #(
+          if let Some(vv) = self.#no_option_oth_fields {
+            sts = sts.filter(Column::#no_option_oth_fields_colum_name.eq(vv));
+          }
+        )*
+        // 非Option字段 string字段，模糊匹配
+        #(
+          if let Some(vv) = self.#no_option_string_fields {
+            sts = sts.filter(Column::#no_option_string_fields_colum_name.contains(vv));
+          }
+        )*
+        // Option<!String>
+        #(
+          if let Some(vv) = self.#option_oth_fields {
+            match vv {
+              Some(vvv) => {
+                sts = sts.filter(Column::#option_oth_fields_colum_name.eq(vvv));
+              }
+              None => {
+                sts = sts.filter(Column::#option_oth_fields_colum_name.is_null());
+              }
+            }
+          }
+        )*
+        // Option<String>
+        #(
+          if let Some(vv) = self.#option_string_fields {
+            match vv {
+              Some(vvv) => {
+                sts = sts.filter(Column::#option_string_fields_colum_name.contains(vvv));
+              }
+              None => {
+                sts = sts.filter(Column::#option_string_fields_colum_name.is_null());
+              }
+            }
+          }
+        )*
+        sts
+      }
+
+
       /// 分页查询
       pub async fn page<C>(self,
         db: &C,
@@ -349,14 +398,20 @@ fn expand_model(
       }
 
 
-      pub async fn delete<C>(self, db: &C) -> Result<DeleteResult, DbErr>
+      pub async fn delete<C>(self, db: &C) -> Result<sea_orm::DeleteResult, DbErr>
       where
         C: sea_orm::entity::prelude::ConnectionTrait,
       {
-        self.into_active_model()
-          .delete(db)
-          .await
+        if let Some(id) = self.id {
+          return light_common::axum_util::CommonResponse::from_result(
+            Entity::delete_by_id(id)
+              .exec(db)
+              .await
+          );
+        }
+        TmpModel::build_delete_sts(self).exec(db).await
       }
+
     }
 
     #[automatically_derived]

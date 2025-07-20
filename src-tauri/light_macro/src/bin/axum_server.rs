@@ -1,13 +1,10 @@
-use axum::extract::Query;
-use axum::http::{HeaderMap, HeaderValue, StatusCode};
-use axum::routing::{get, post};
-use axum::Router;
 use light_macro::DeriveLightModel;
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
-use sea_orm::{DatabaseBackend, DeleteResult, Statement};
+use sea_orm::{Delete, DeleteMany, DeleteResult};
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::convert::Into;
+use std::ops::Add;
 
 /// ## 测试Derive宏：DeriveLightModel
 /// ### 查看生成的代码，包括sea-orm宏生成的代码，以及light_macro生成的代码
@@ -82,34 +79,6 @@ impl ColumnTrait for Column {
   }
 }
 
-fn init_test() -> (DatabaseConnection, &'static tokio::runtime::Runtime) {
-  tracing_subscriber::fmt()
-    .with_max_level(tracing::Level::TRACE)
-    .with_test_writer()
-    .init();
-  let db = light_common::conf::get_sqlite_conn().expect("connect db failed");
-  let rt = &light_common::constants::RUN_TIEM;
-  futures::executor::block_on(async {
-    db.execute(Statement::from_string(
-      DatabaseBackend::Sqlite,
-      r"
-create table  IF NOT EXISTS macro_test(
-    name         varchar,
-    id           uuid_text     not null
-        primary key,
-    created_date datetime_text not null,
-    created_by   varchar       ,
-    updated_date datetime_text not null,
-    updated_by   varchar       ,
-    is_delete    integer       not null
-);",
-    ))
-    .await
-    .expect("drop db failed")
-  });
-  (db, rt)
-}
-
 #[derive(Copy, Clone, Debug, EnumIter)]
 pub enum Relation {}
 impl RelationTrait for Relation {
@@ -118,108 +87,107 @@ impl RelationTrait for Relation {
   }
 }
 
+/// [官方范例](https://github.com/tokio-rs/axum/tree/main/examples)
 #[tokio::main]
 async fn main() {
-  let (db, _) = init_test();
+  tracing_subscriber::fmt::init();
+  let db: DatabaseConnection = sea_orm::Database::connect("sqlite::memory:")
+    .await
+    .expect("db connect error");
 
-  let app = Router::new();
-  // let app: Router<DatabaseConnection> = add_route(app, None);
-  let app: Router<DatabaseConnection> = add_route(app, "/api/macro")
-    .route("/", get(|| async { "Hello, this is axum!" }))
-    .route(
-      "/api/create_form",
-      post(
-        /*
-        curl --location --request POST 'http://127.0.0.1:8989/api/macro' \
-          --data-urlencode 'name=ttt' \
-          --data-urlencode 'id=ead0f477-0000-1111-2222-fe7d15892058'
-        */
-        async |_: axum::extract::State<DatabaseConnection>,
-               form: axum::extract::Form<TmpModel>|
-               -> Result<axum::extract::Json<TmpModel>, (axum::http::StatusCode, String)> {
-          println!("{:?}", form);
-          Ok(axum::extract::Json(form.0))
-        },
-      ),
-    )
-    .route(
-      /*
-      curl --location --request POST 'http://127.0.0.1:8989/api/create_json' \
-        --header 'Content-Type: application/json' \
-        --data-raw '{
-            "name": "123"
-        }'
-      */
-      "/api/create_json",
-      post(
-        async |_: axum::extract::State<DatabaseConnection>,
-               json: axum::extract::Json<TmpModel>|
-               -> Result<axum::extract::Json<TmpModel>, (axum::http::StatusCode, String)> {
-          println!("{:?}", json);
-          Ok(axum::extract::Json(json.0))
-        },
-      ),
-    )
-    .route(
-      /*
-      curl --location --request GET 'http://127.0.0.1:8989/api/query_map?a=1&b=2&c=3&d=true'
-      */
-      "/api/query_map",
-      get(
-        async |_: axum::extract::State<DatabaseConnection>,
-               Query(params): Query<HashMap<String, String>>|
-               -> Result<axum::extract::Json<HashMap<String, String>>, (StatusCode, ())> {
-          tracing::trace!("params: {:?}", params);
-          Ok(axum::extract::Json(params))
-        },
-      ),
-    )
-    .route(
-      "/api/query_struct",
-      get(
-        /*
-        curl --location --request GET 'http://127.0.0.1:8989/api/query_struct?d=true&name=123123123'
-        */
-        async |_: axum::extract::State<DatabaseConnection>,
-               Query(params): Query<TmpModel>|
-               -> Result<axum::extract::Json<TmpModel>, (StatusCode, ())> {
-          tracing::trace!("params: {:?}", params);
-          Ok(axum::extract::Json(params))
-        },
-      ),
-    )
-    .route(
-      /*
+  let router = app(None, Some("/api/"));
 
-      */
-      "/api/redirect",
-      get(
-        /*
-        curl --location --request GET 'http://127.0.0.1:8989/api/redirect' --header 'a: 1'
-        */
-        async |mut headers: HeaderMap| -> (StatusCode, HeaderMap, ()) {
-          tracing::trace!("headers: {:?}", headers);
-          //设置cookie，blog_url为cookie的key
-          headers.insert(
-            axum::http::header::SET_COOKIE,
-            HeaderValue::from_str("cookie-key=cookie-value").unwrap(),
-          );
-
-          //重设LOCATION，跳到新页面
-          headers.insert(
-            axum::http::header::LOCATION,
-            HeaderValue::from_str("https://www.bing.com/").unwrap(),
-          );
-          (StatusCode::FOUND, headers, ())
-        },
-      ),
-    );
-
-  tracing::trace!("route: {:?}", app);
-  let url = "0.0.0.0:8989";
+  let url = "0.0.0.0:18989";
   let listener = tokio::net::TcpListener::bind(url).await.unwrap();
   tracing::debug!("listen on {}", url);
-  axum::serve(listener, app.with_state(db))
+  axum::serve(listener, router.with_state(db))
     .await
     .expect("err start web server");
+}
+
+pub fn app(
+  input: Option<axum::Router<DatabaseConnection>>,
+  url_prefix: Option<&str>,
+) -> axum::Router<DatabaseConnection> {
+  let url_prefix = url_prefix
+    .unwrap_or("")
+    .to_owned()
+    .add("/")
+    .add(Entity::default().table_name());
+  tracing::debug!("url_prefix: {}", url_prefix);
+
+  input
+    .unwrap_or_else(|| axum::Router::new())
+    .route(
+      &url_prefix.clone().add("/create_form"),
+      axum::routing::post(create_form),
+    )
+    .route(
+      &url_prefix.clone().add("/create"),
+      axum::routing::post(create),
+    )
+    .route(
+      // curl --location --request GET 'http://127.0.0.1:18989/api/query_struct?d=true&name=123123123'
+      &url_prefix.clone().add("/query"),
+      axum::routing::get(query),
+    )
+    .route(
+      &url_prefix.clone().add("/delete"),
+      axum::routing::delete(delete),
+    )
+    .route(
+      &url_prefix.clone().add("/update"),
+      axum::routing::patch(
+        async |_: axum::extract::State<DatabaseConnection>,
+               axum::extract::Query(params): axum::extract::Query<TmpModel>|
+               -> Result<axum::extract::Json<TmpModel>, (axum::http::StatusCode, ())> {
+          tracing::trace!("params: {:?}", params);
+          Ok(axum::extract::Json(params))
+        },
+      ),
+    )
+}
+
+async fn delete<'a>(
+  state: axum::extract::State<DatabaseConnection>,
+  axum::extract::Path(param): axum::extract::Path<TmpModel>,
+) -> light_common::axum_util::CommonResponse<'a, u64> {
+  tracing::debug!("param: {:?}", param);
+  if let Some(id) = param.id {
+    return light_common::axum_util::CommonResponse::from_result(
+      Entity::delete_by_id(id)
+        .exec(&state.0)
+        .await
+        .map(|rlt| rlt.rows_affected),
+    );
+  }
+  let delete_sts = TmpModel::build_delete_sts(param);
+
+  light_common::axum_util::CommonResponse::from_result(
+    delete_sts.exec(&state.0).await.map(|rlt| rlt.rows_affected),
+  )
+}
+
+async fn query<'a>(
+  state: axum::extract::State<DatabaseConnection>,
+  axum::extract::Query(params): axum::extract::Query<TmpModel>,
+) -> light_common::axum_util::CommonResponse<'a, Vec<Model>> {
+  tracing::debug!("params: {:?}", params);
+  light_common::axum_util::CommonResponse::from_result(params.query(&state.0).await)
+}
+
+async fn create<'a>(
+  state: axum::extract::State<DatabaseConnection>,
+  json: axum::extract::Json<TmpModel>,
+) -> light_common::axum_util::CommonResponse<'a, Model> {
+  tracing::debug!("json: {:?}", json);
+  light_common::axum_util::CommonResponse::from_result(json.0.insert(&state.0).await)
+}
+
+async fn create_form<'a>(
+  state: axum::extract::State<DatabaseConnection>,
+  form: axum::extract::Form<TmpModel>,
+) -> light_common::axum_util::CommonResponse<'a, Model> {
+  tracing::debug!("form: {:?}", form);
+  light_common::axum_util::CommonResponse::from_result(form.0.insert(&state.0).await)
 }

@@ -21,6 +21,4 @@ heck = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 
-futures = { workspace = true }
 axum = { workspace = true }
-log = "0.4.27"

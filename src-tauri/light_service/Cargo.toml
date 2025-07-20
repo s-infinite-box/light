@@ -26,6 +26,7 @@ tracing = { workspace = true }
 light_common = { path = "../light_common" }
 light_macro = { path = "../light_macro" }
 light_migration = { path = "../light_migration" }
+once_cell = "1.21.3"
 
 [dev-dependencies]
 tokio-test = "*"
