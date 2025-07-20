@@ -416,9 +416,9 @@ fn expand_model(
 
     #[automatically_derived]
     impl std::default::Default for #expand_model_name {
-        fn default() -> Self {
-            #expand_model_name::new()
-        }
+      pub fn default() -> Self {
+          #expand_model_name::new()
+      }
     }
 
 

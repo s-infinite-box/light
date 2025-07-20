@@ -64,6 +64,18 @@ pub enum Column {
   IsDelete,
 }
 
+impl TmpModel {
+  pub async fn delete11<C>(self, db: &C) -> Result<sea_orm::DeleteResult, DbErr>
+  where
+    C: sea_orm::entity::prelude::ConnectionTrait,
+  {
+    if let Some(id) = self.id {
+      return Entity::delete_by_id(id).exec(db).await;
+    }
+    TmpModel::build_delete_sts(self).exec(db).await
+  }
+}
+
 impl ColumnTrait for Column {
   type EntityName = Entity;
   fn def(&self) -> ColumnDef {
