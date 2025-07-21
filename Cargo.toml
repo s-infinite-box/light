@@ -8,7 +8,7 @@ members = [
 ]
 resolver = "3"
 [workspace.package]
-name = "light"
+#name = "light"
 version = "0.1.0"
 description = "light"
 authors = ["songmh"]
