@@ -403,20 +403,15 @@ fn expand_model(
         C: sea_orm::entity::prelude::ConnectionTrait,
       {
         if let Some(id) = self.id {
-          return light_common::axum_util::CommonResponse::from_result(
-            Entity::delete_by_id(id)
-              .exec(db)
-              .await
-          );
+          return Entity::delete_by_id(id).exec(db).await
         }
         TmpModel::build_delete_sts(self).exec(db).await
       }
-
     }
 
     #[automatically_derived]
     impl std::default::Default for #expand_model_name {
-      pub fn default() -> Self {
+      fn default() -> Self {
           #expand_model_name::new()
       }
     }

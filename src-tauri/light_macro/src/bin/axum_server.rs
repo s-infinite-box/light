@@ -1,7 +1,7 @@
 use light_macro::DeriveLightModel;
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
-use sea_orm::{Delete, DeleteMany, DeleteResult};
+use sea_orm::Database;
 use serde::{Deserialize, Serialize};
 use std::convert::Into;
 use std::ops::Add;
@@ -67,7 +67,7 @@ pub enum Column {
 impl TmpModel {
   pub async fn delete11<C>(self, db: &C) -> Result<sea_orm::DeleteResult, DbErr>
   where
-    C: sea_orm::entity::prelude::ConnectionTrait,
+    C: ConnectionTrait,
   {
     if let Some(id) = self.id {
       return Entity::delete_by_id(id).exec(db).await;
@@ -102,73 +102,114 @@ impl RelationTrait for Relation {
 /// [官方范例](https://github.com/tokio-rs/axum/tree/main/examples)
 #[tokio::main]
 async fn main() {
-  tracing_subscriber::fmt::init();
+  tracing_subscriber::fmt()
+    .with_max_level(tracing::Level::TRACE)
+    .with_test_writer()
+    .init();
   let db: DatabaseConnection = sea_orm::Database::connect("sqlite::memory:")
     .await
     .expect("db connect error");
-
-  let router = app(None, Some("/api/"));
+  // let db1: &'static DatabaseConnection = Box::leak(Box::new(db));
+  light_common::axum_util::DB.set(db).expect("db init err");
+  let router = app(None, Some("/api/")).route("/hello", axum::routing::get(|| async { "Hello!" }));
+  let router = router.route(
+    "/test",
+    axum::routing::get(|| async {
+      let result = light_common::axum_util::DB
+        .get()
+        .expect("db err")
+        .ping()
+        .await;
+      if result.is_ok() {
+        return "ok";
+      }
+      return "ping";
+    }),
+  );
 
   let url = "0.0.0.0:18989";
   let listener = tokio::net::TcpListener::bind(url).await.unwrap();
-  tracing::debug!("listen on {}", url);
-  axum::serve(listener, router.with_state(db))
-    .await
-    .expect("err start web server");
+  tracing::info!("listen on {}", url);
+  axum::serve(
+    listener,
+    // router.with_state(light_common::axum_util::DB.get().expect("db error")),
+    // router.with_state(db),
+    router,
+  )
+  .await
+  .expect("err start web server");
 }
 
-pub fn app(
-  input: Option<axum::Router<DatabaseConnection>>,
-  url_prefix: Option<&str>,
-) -> axum::Router<DatabaseConnection> {
-  let url_prefix = url_prefix
-    .unwrap_or("")
-    .to_owned()
-    .add("/")
-    .add(Entity::default().table_name());
-  tracing::debug!("url_prefix: {}", url_prefix);
+fn expend_route<T>(
+  path: String,
+  input: axum::Router<T>,
+  method_router: axum::routing::MethodRouter<T>,
+) -> axum::Router<T>
+where
+  T: Clone + Send + Sync + 'static,
+{
+  tracing::info!("route add method path: {}", path);
+  input.route(path.as_str(), method_router)
+}
 
+macro_rules! test_parse_error {
+  (
+            $route:expr,
+            $method:expr,
+            $handle:expr $(,)?
+        ) => {
+    $route.route()
+    let url_params = create_url_params($params);
+    let actual_error_kind = <$ty>::deserialize(PathDeserializer::new(&url_params))
+      .unwrap_err()
+      .kind;
+    assert_eq!(actual_error_kind, $expected_error_kind);
+  };
+}
+
+pub fn app<T>(input: Option<axum::Router<T>>, url_prefix: Option<&str>) -> axum::Router<T>
+where
+  T: Clone + Send + Sync + 'static,
+{
+  let mut url_prefix = url_prefix.unwrap_or("").to_owned();
+  if !url_prefix.ends_with("/") {
+    url_prefix = url_prefix.add("/");
+  }
+  url_prefix = url_prefix.add(Entity::default().table_name());
+  tracing::debug!("url_prefix: {}", url_prefix);
+  let mut input = input.unwrap_or_else(|| axum::Router::new());
+  input = expend_route(
+    url_prefix.clone().add("/create_form"),
+    input,
+    axum::routing::post(create_form),
+  );
+  input = expend_route(
+    url_prefix.clone().add("/create"),
+    input,
+    axum::routing::post(create),
+  );
+  input = expend_route(
+    url_prefix.clone().add("/query"),
+    input,
+    axum::routing::get(query),
+  );
+  input = expend_route(
+    url_prefix.clone().add("/delete"),
+    input,
+    axum::routing::delete(delete),
+  );
   input
-    .unwrap_or_else(|| axum::Router::new())
-    .route(
-      &url_prefix.clone().add("/create_form"),
-      axum::routing::post(create_form),
-    )
-    .route(
-      &url_prefix.clone().add("/create"),
-      axum::routing::post(create),
-    )
-    .route(
-      // curl --location --request GET 'http://127.0.0.1:18989/api/query_struct?d=true&name=123123123'
-      &url_prefix.clone().add("/query"),
-      axum::routing::get(query),
-    )
-    .route(
-      &url_prefix.clone().add("/delete"),
-      axum::routing::delete(delete),
-    )
-    .route(
-      &url_prefix.clone().add("/update"),
-      axum::routing::patch(
-        async |_: axum::extract::State<DatabaseConnection>,
-               axum::extract::Query(params): axum::extract::Query<TmpModel>|
-               -> Result<axum::extract::Json<TmpModel>, (axum::http::StatusCode, ())> {
-          tracing::trace!("params: {:?}", params);
-          Ok(axum::extract::Json(params))
-        },
-      ),
-    )
 }
 
 async fn delete<'a>(
-  state: axum::extract::State<DatabaseConnection>,
   axum::extract::Path(param): axum::extract::Path<TmpModel>,
 ) -> light_common::axum_util::CommonResponse<'a, u64> {
   tracing::debug!("param: {:?}", param);
+  let db = light_common::axum_util::DB.get().expect("db error");
   if let Some(id) = param.id {
     return light_common::axum_util::CommonResponse::from_result(
       Entity::delete_by_id(id)
-        .exec(&state.0)
+        .exec(db)
         .await
         .map(|rlt| rlt.rows_affected),
     );
@@ -176,30 +217,30 @@ async fn delete<'a>(
   let delete_sts = TmpModel::build_delete_sts(param);
 
   light_common::axum_util::CommonResponse::from_result(
-    delete_sts.exec(&state.0).await.map(|rlt| rlt.rows_affected),
+    delete_sts.exec(db).await.map(|rlt| rlt.rows_affected),
   )
 }
 
 async fn query<'a>(
-  state: axum::extract::State<DatabaseConnection>,
   axum::extract::Query(params): axum::extract::Query<TmpModel>,
 ) -> light_common::axum_util::CommonResponse<'a, Vec<Model>> {
   tracing::debug!("params: {:?}", params);
-  light_common::axum_util::CommonResponse::from_result(params.query(&state.0).await)
+  let db = light_common::axum_util::DB.get().expect("db error");
+  light_common::axum_util::CommonResponse::from_result(params.query(db).await)
 }
 
 async fn create<'a>(
-  state: axum::extract::State<DatabaseConnection>,
   json: axum::extract::Json<TmpModel>,
 ) -> light_common::axum_util::CommonResponse<'a, Model> {
   tracing::debug!("json: {:?}", json);
-  light_common::axum_util::CommonResponse::from_result(json.0.insert(&state.0).await)
+  let db = light_common::axum_util::DB.get().expect("db error");
+  light_common::axum_util::CommonResponse::from_result(json.0.insert(db).await)
 }
 
 async fn create_form<'a>(
-  state: axum::extract::State<DatabaseConnection>,
   form: axum::extract::Form<TmpModel>,
 ) -> light_common::axum_util::CommonResponse<'a, Model> {
   tracing::debug!("form: {:?}", form);
-  light_common::axum_util::CommonResponse::from_result(form.0.insert(&state.0).await)
+  let db = light_common::axum_util::DB.get().expect("db error");
+  light_common::axum_util::CommonResponse::from_result(form.0.insert(db).await)
 }

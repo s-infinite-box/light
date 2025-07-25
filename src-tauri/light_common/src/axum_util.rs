@@ -1,4 +1,8 @@
 use axum::response::IntoResponse;
+use once_cell::sync::OnceCell;
+use sea_orm::DatabaseConnection;
+
+pub static DB: OnceCell<DatabaseConnection> = OnceCell::new();
 
 pub const RESPONSE_SUCCESS: &str = "success";
 pub const RESPONSE_ERROR: &str = "error";
