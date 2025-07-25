@@ -312,7 +312,7 @@ fn expand_model(
       }
 
       #[doc = r"
-      根据TMP的字段值构建查询条件
+      根据TMP的字段值构建删除条件，注意，删除语句全部为精确匹配
       None ==> is Null
       String ==> Like
       other ==> eq"]
@@ -324,10 +324,10 @@ fn expand_model(
             sts = sts.filter(Column::#no_option_oth_fields_colum_name.eq(vv));
           }
         )*
-        // 非Option字段 string字段，模糊匹配
+        // 非Option字段 string字段，精确匹配
         #(
           if let Some(vv) = self.#no_option_string_fields {
-            sts = sts.filter(Column::#no_option_string_fields_colum_name.contains(vv));
+            sts = sts.filter(Column::#no_option_string_fields_colum_name.eq(vv));
           }
         )*
         // Option<!String>
@@ -348,7 +348,7 @@ fn expand_model(
           if let Some(vv) = self.#option_string_fields {
             match vv {
               Some(vvv) => {
-                sts = sts.filter(Column::#option_string_fields_colum_name.contains(vvv));
+                sts = sts.filter(Column::#option_string_fields_colum_name.eq(vvv));
               }
               None => {
                 sts = sts.filter(Column::#option_string_fields_colum_name.is_null());

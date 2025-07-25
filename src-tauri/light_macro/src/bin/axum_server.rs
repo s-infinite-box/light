@@ -1,12 +1,13 @@
 use light_macro::DeriveLightModel;
 use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
-use sea_orm::Database;
+use sea_orm::{DatabaseBackend, Statement};
 use serde::{Deserialize, Serialize};
 use std::convert::Into;
 use std::ops::Add;
 
-/// ## 测试Derive宏：DeriveLightModel
+/// ## 测试Derive宏：DeriveLightModel 中的`axum`相关部分
+/// 在此demo中完成原始测试代码，再基于此代码完成 DeriveLightModel 宏中的逻辑
 /// ### 查看生成的代码，包括sea-orm宏生成的代码，以及light_macro生成的代码
 /// ```bash
 /// cargo expand --test  test_expand_model > t.rs
@@ -102,14 +103,7 @@ impl RelationTrait for Relation {
 /// [官方范例](https://github.com/tokio-rs/axum/tree/main/examples)
 #[tokio::main]
 async fn main() {
-  tracing_subscriber::fmt()
-    .with_max_level(tracing::Level::TRACE)
-    .with_test_writer()
-    .init();
-  let db: DatabaseConnection = sea_orm::Database::connect("sqlite::memory:")
-    .await
-    .expect("db connect error");
-  // let db1: &'static DatabaseConnection = Box::leak(Box::new(db));
+  let db = init_test_env().await;
   light_common::axum_util::DB.set(db).expect("db init err");
   let router = app(None, Some("/api/")).route("/hello", axum::routing::get(|| async { "Hello!" }));
   let router = router.route(
@@ -140,30 +134,46 @@ async fn main() {
   .expect("err start web server");
 }
 
-fn expend_route<T>(
-  path: String,
-  input: axum::Router<T>,
-  method_router: axum::routing::MethodRouter<T>,
-) -> axum::Router<T>
-where
-  T: Clone + Send + Sync + 'static,
-{
-  tracing::info!("route add method path: {}", path);
-  input.route(path.as_str(), method_router)
+async fn init_test_env() -> DatabaseConnection {
+  tracing_subscriber::fmt()
+    .with_max_level(tracing::Level::TRACE)
+    .with_test_writer()
+    .init();
+  let db: DatabaseConnection = sea_orm::Database::connect("sqlite::memory:")
+    .await
+    .expect("db connect error");
+  db.execute(Statement::from_string(
+    DatabaseBackend::Sqlite,
+    r"
+create table  IF NOT EXISTS macro_test(
+    name         varchar,
+    id           uuid_text     not null
+        primary key,
+    created_date datetime_text not null,
+    created_by   varchar       ,
+    updated_date datetime_text not null,
+    updated_by   varchar       ,
+    is_delete    integer       not null
+);",
+  ))
+  .await
+  .expect("drop db failed");
+  db
 }
 
-macro_rules! test_parse_error {
+macro_rules! expend_axum_route {
   (
-            $route:expr,
-            $method:expr,
-            $handle:expr $(,)?
-        ) => {
-    $route.route()
-    let url_params = create_url_params($params);
-    let actual_error_kind = <$ty>::deserialize(PathDeserializer::new(&url_params))
-      .unwrap_err()
-      .kind;
-    assert_eq!(actual_error_kind, $expected_error_kind);
+    $input_route:expr, // input_route 需要是可变的
+    $method_path:expr,
+    $http_method:ident,
+    $handle:expr $(,)?
+  ) => {
+    tracing::info!(
+      "route add method:{:?} path: {:?}",
+      stringify!($http_method),
+      $method_path
+    );
+    $input_route = $input_route.route($method_path, axum::routing::$http_method($handle));
   };
 }
 
@@ -178,31 +188,72 @@ where
   url_prefix = url_prefix.add(Entity::default().table_name());
   tracing::debug!("url_prefix: {}", url_prefix);
   let mut input = input.unwrap_or_else(|| axum::Router::new());
-  input = expend_route(
-    url_prefix.clone().add("/create_form"),
+  expend_axum_route! {
     input,
-    axum::routing::post(create_form),
-  );
-  input = expend_route(
-    url_prefix.clone().add("/create"),
+    url_prefix.clone().add("/create_form").as_str(),
+    post,
+    create_form
+  }
+  expend_axum_route! {
     input,
-    axum::routing::post(create),
-  );
-  input = expend_route(
-    url_prefix.clone().add("/query"),
+    url_prefix.clone().add("/create").as_str(),
+    post,
+    create
+  }
+  expend_axum_route! {
     input,
-    axum::routing::get(query),
-  );
-  input = expend_route(
-    url_prefix.clone().add("/delete"),
+    url_prefix.clone().add("/query").as_str(),
+    get,
+    query
+  }
+  expend_axum_route! {
     input,
-    axum::routing::delete(delete),
-  );
+    url_prefix.clone().add("/delete").as_str(),
+    delete,
+    delete
+  }
+  expend_axum_route! {
+    input,
+    url_prefix.clone().add("/delete_by_id/{id}").as_str(),
+    delete,
+    delete_by_id
+  }
+  expend_axum_route! {
+    input,
+    url_prefix.clone().add("/update/{id}").as_str(),
+    patch,
+    update
+  }
   input
 }
 
+async fn update<'a>(
+  axum::extract::Path(id): axum::extract::Path<Uuid>,
+  param: axum::extract::Json<TmpModel>,
+) -> light_common::axum_util::CommonResponse<'a, Model> {
+  tracing::debug!("param: {:?}", id);
+  let db = light_common::axum_util::DB.get().expect("db error");
+  let mut active_model = param.0.into_active_model();
+  if let sea_orm::ActiveValue::NotSet = active_model.id {
+    active_model.id = sea_orm::ActiveValue::Set(id);
+  }
+  light_common::axum_util::CommonResponse::from_result(Entity::update(active_model).exec(db).await)
+}
+async fn delete_by_id<'a>(
+  axum::extract::Path(id): axum::extract::Path<Uuid>,
+) -> light_common::axum_util::CommonResponse<'a, u64> {
+  tracing::debug!("param: {:?}", id);
+  let db = light_common::axum_util::DB.get().expect("db error");
+  light_common::axum_util::CommonResponse::from_result(
+    Entity::delete_by_id(id)
+      .exec(db)
+      .await
+      .map(|rlt| rlt.rows_affected),
+  )
+}
+
 async fn delete<'a>(
-  axum::extract::Path(param): axum::extract::Path<TmpModel>,
+  param: axum::extract::Json<TmpModel>,
 ) -> light_common::axum_util::CommonResponse<'a, u64> {
   tracing::debug!("param: {:?}", param);
   let db = light_common::axum_util::DB.get().expect("db error");
@@ -214,7 +265,7 @@ async fn delete<'a>(
         .map(|rlt| rlt.rows_affected),
     );
   }
-  let delete_sts = TmpModel::build_delete_sts(param);
+  let delete_sts = TmpModel::build_delete_sts(param.0);
 
   light_common::axum_util::CommonResponse::from_result(
     delete_sts.exec(db).await.map(|rlt| rlt.rows_affected),
