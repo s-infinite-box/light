@@ -1,6 +1,7 @@
 use axum::response::IntoResponse;
 use once_cell::sync::OnceCell;
 use sea_orm::DatabaseConnection;
+use serde_json::Error;
 
 pub static DB: OnceCell<DatabaseConnection> = OnceCell::new();
 
@@ -75,4 +76,11 @@ impl<T: serde::Serialize> IntoResponse for CommonResponse<'_, T> {
       .body(body.into())
       .unwrap()
   }
+}
+
+pub fn parse<T>(src: std::collections::HashMap<String, String>) -> Result<T, Error>
+where
+  T: serde::de::DeserializeOwned,
+{
+  serde_json::from_value(serde_json::to_value(&src)?)
 }

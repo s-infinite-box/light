@@ -1,4 +1,4 @@
-mod util;
+pub mod util;
 
 use crate::derive::util::{escape_rust_keyword, trim_starting_raw_identifier};
 use crate::{INSERT_COLUMN, UPDATE_COLUMN};
@@ -61,28 +61,154 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
       }
     }
 
-    pub fn add_route(r: axum::Router<sea_orm::DatabaseConnection>, path: &str) -> axum::Router<sea_orm::DatabaseConnection>{
-      if path.is_empty(){
-        panic!("path is empty")
+    pub fn app<T>(input: Option<axum::Router<T>>, url_prefix: Option<&str>) -> axum::Router<T>
+    where
+      T: Clone + Send + Sync + 'static,
+    {
+      let mut url_prefix: String = url_prefix.unwrap_or("").to_owned();
+      if !url_prefix.ends_with("/") {
+        url_prefix = url_prefix.add("/");
       }
-      r.route(path,axum::routing::post(create_by_form))
+      url_prefix = url_prefix.add(Entity::default().table_name());
+      tracing::debug!("url_prefix: {}", url_prefix);
+      let mut input = input.unwrap_or_else(|| axum::Router::new());
+      light_common::expend_axum_route! {
+        input,
+        url_prefix.clone().add("/create_form").as_str(),
+        post,
+        create_form
+      }
+      light_common::expend_axum_route! {
+        input,
+        url_prefix.clone().add("/create").as_str(),
+        post,
+        create
+      }
+      light_common::expend_axum_route! {
+        input,
+        url_prefix.clone().add("/query").as_str(),
+        get,
+        query
+      }
+      light_common::expend_axum_route! {
+        input,
+        url_prefix.clone().add("/page").as_str(),
+        get,
+        page
+      }
+      light_common::expend_axum_route! {
+        input,
+        url_prefix.clone().add("/delete").as_str(),
+        delete,
+        delete
+      }
+      light_common::expend_axum_route! {
+        input,
+        url_prefix.clone().add("/delete_by_id/{id}").as_str(),
+        delete,
+        delete_by_id
+      }
+      light_common::expend_axum_route! {
+        input,
+        url_prefix.clone().add("/update_by_id/{id}").as_str(),
+        patch,
+        update
+      }
+      input
     }
 
-    pub async fn create_by_form(
-      state: axum::extract::State<sea_orm::DatabaseConnection>,
-      form: axum::extract::Form<#expand_model_name>,
-    ) -> Result<Model, (axum::http::StatusCode, String)> {
-      let db: &DatabaseConnection = &state;
-      let rlt = form.0.into_active_model().insert(db).await;
-      match rlt {
-        Ok(rlt) => Ok(rlt),
-        Err(e) => {
-          tracing::error!("create_by_form err; err:{:?}", e);
-          Err((axum::http::StatusCode::FORBIDDEN, "创建失败:".into()))
-        }
+    pub async fn update<'a>(
+      axum::extract::Path(id): axum::extract::Path<Uuid>,
+      param: axum::extract::Json<#expand_model_name>,
+    ) -> light_common::axum_util::CommonResponse<'a, Model> {
+      tracing::debug!("param: {:?}", id);
+      let db = light_common::axum_util::DB.get().expect("db error");
+      let mut active_model = param.0.into_active_model();
+      if let sea_orm::ActiveValue::NotSet = active_model.id {
+        active_model.id = sea_orm::ActiveValue::Set(id);
       }
+      light_common::axum_util::CommonResponse::from_result(Entity::update(active_model).exec(db).await)
     }
-  )
+    pub async fn delete_by_id<'a>(
+      axum::extract::Path(id): axum::extract::Path<Uuid>,
+    ) -> light_common::axum_util::CommonResponse<'a, u64> {
+      tracing::debug!("param: {:?}", id);
+      let db = light_common::axum_util::DB.get().expect("db error");
+      light_common::axum_util::CommonResponse::from_result(
+        Entity::delete_by_id(id)
+          .exec(db)
+          .await
+          .map(|rlt| rlt.rows_affected),
+      )
+    }
+
+    pub async fn delete<'a>(
+      param: axum::extract::Json<#expand_model_name>,
+    ) -> light_common::axum_util::CommonResponse<'a, u64> {
+      tracing::debug!("param: {:?}", param);
+      let db = light_common::axum_util::DB.get().expect("db error");
+      if let Some(id) = param.id {
+        return light_common::axum_util::CommonResponse::from_result(
+          Entity::delete_by_id(id)
+            .exec(db)
+            .await
+            .map(|rlt| rlt.rows_affected),
+        );
+      }
+      let delete_sts = #expand_model_name::build_delete_sts(param.0);
+
+      light_common::axum_util::CommonResponse::from_result(
+        delete_sts.exec(db).await.map(|rlt| rlt.rows_affected),
+      )
+    }
+
+    pub async fn page<'a>(
+      axum::extract::Query(params): axum::extract::Query<std::collections::HashMap<String, String>>,
+    ) -> light_common::axum_util::CommonResponse<'a, (Vec<Value>, u64, u64)> {
+      tracing::debug!("params: {:?}", params);
+      let mut current_page = 1u64;
+      if let Some(current_page_str) = params.get("current_page") {
+        current_page = current_page_str.parse().unwrap();
+      }
+      let mut page_count = 10u64;
+      if let Some(page_count_str) = params.get("page_count") {
+        page_count = page_count_str.parse().unwrap();
+      }
+      let db = light_common::axum_util::DB.get().expect("db error");
+
+      let tmp: #expand_model_name = light_common::axum_util::parse(params).unwrap_or_else(|e| {
+        tracing::warn!("parse params err, build def; err: {}", e);
+        #expand_model_name::default()
+      });
+      light_common::axum_util::CommonResponse::from_result(tmp.page(db, current_page, page_count).await)
+    }
+
+    pub async fn query<'a>(
+      axum::extract::Query(params): axum::extract::Query<#expand_model_name>,
+    ) -> light_common::axum_util::CommonResponse<'a, Vec<Model>> {
+      tracing::debug!("params: {:?}", params);
+      let db = light_common::axum_util::DB.get().expect("db error");
+      light_common::axum_util::CommonResponse::from_result(params.query(db).await)
+    }
+
+    pub async fn create<'a>(
+      json: axum::extract::Json<#expand_model_name>,
+    ) -> light_common::axum_util::CommonResponse<'a, Model> {
+      tracing::debug!("json: {:?}", json);
+      let db = light_common::axum_util::DB.get().expect("db error");
+      light_common::axum_util::CommonResponse::from_result(json.0.insert(db).await)
+    }
+
+    pub async fn create_form<'a>(
+      form: axum::extract::Form<#expand_model_name>,
+    ) -> light_common::axum_util::CommonResponse<'a, Model> {
+      tracing::debug!("form: {:?}", form);
+      let db = light_common::axum_util::DB.get().expect("db error");
+      light_common::axum_util::CommonResponse::from_result(form.0.insert(db).await)
+    }
+
+
+  ) // quote end
 }
 
 /// [`expand_model`]
@@ -405,7 +531,7 @@ fn expand_model(
         if let Some(id) = self.id {
           return Entity::delete_by_id(id).exec(db).await
         }
-        TmpModel::build_delete_sts(self).exec(db).await
+        #expand_model_name::build_delete_sts(self).exec(db).await
       }
     }
 
@@ -416,9 +542,7 @@ fn expand_model(
       }
     }
 
-
-
-  ))
+  )) // quote END
 }
 
 /// 获取类型

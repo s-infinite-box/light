@@ -18,7 +18,7 @@ async fn main() {
 
   //  生成实体类
   let generate_subcommands = GenerateSubcommands::Entity {
-    //  看源码这个配置没取这个参数
+    //  看源码这个配置貌似没有实际效果
     compact_format: true,
     //
     expanded_format: true,

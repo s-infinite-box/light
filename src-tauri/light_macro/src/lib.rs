@@ -1,5 +1,6 @@
 #![recursion_limit = "1024"]
 
+extern crate light_common;
 /// ### 宏项目创建
 /// 1. 宏需要单独的crate
 /// 2. 添加依赖
@@ -21,9 +22,9 @@ extern crate proc_macro;
 extern crate proc_macro2;
 extern crate quote;
 extern crate syn;
+
 mod bang;
 mod derive;
-
 use crate::derive::expand_light_model;
 use proc_macro::TokenStream;
 use syn::{parse_macro_input, DeriveInput};

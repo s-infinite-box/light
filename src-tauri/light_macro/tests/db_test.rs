@@ -5,9 +5,10 @@ use sea_orm::entity::prelude::*;
 use sea_orm::prelude::async_trait::async_trait;
 use sea_orm::{DatabaseBackend, DeleteResult, QueryTrait, Statement, Unchanged};
 use serde::{Deserialize, Serialize};
+use std::ops::Add;
 
 /// ## 测试Derive宏：DeriveLightModel
-/// ### 查看生成的代码，包括sea-orm宏生成的代码，以及light_macro生成的代码
+/// 主要使用此test完成数据交互逻辑的开发\测试
 /// ```bash
 /// cargo expand --test  test_expand_model > t.rs
 /// ```
@@ -315,22 +316,4 @@ fn test() {
   clone.id = Some(Uuid::new_v4());
   println!("{:?}", clone);
   println!("{:?}", insert_model)
-}
-
-#[test]
-fn test_axum() {
-  let (db, rt) = init_test();
-  rt.block_on(async move {
-    let app = Router::new();
-    // let app: Router<DatabaseConnection> = add_route(app, None);
-    let app: Router<DatabaseConnection> = add_route(app, "/api/macro");
-    let app = app.route("/hello", get(|| async { "Hello!" }));
-    tracing::trace!("route: {:?}", app);
-    let url = "0.0.0.0:8989";
-    let listener = tokio::net::TcpListener::bind(url).await.unwrap();
-    tracing::debug!("listen on {}", url);
-    axum::serve(listener, app.with_state(db))
-      .await
-      .expect("err start web server");
-  })
 }
