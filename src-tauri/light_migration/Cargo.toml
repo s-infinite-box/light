@@ -12,8 +12,13 @@ path = "src/lib.rs"
 # 本地create，抽象公共代码，避免重复编写
 light_common = { path = "../light_common" }
 
-tokio = {workspace = true}
-chrono = {workspace = true}
+uuid = { workspace = true, features = ["v4"] }
+tracing-subscriber = { workspace = true }
+tracing = { workspace = true }
+url = "2.5.4"
+
+tokio = { workspace = true }
+chrono = { workspace = true }
 # 数据库migration
 sea-orm-migration = { version = "1", features = [
     "runtime-tokio",
@@ -21,8 +26,24 @@ sea-orm-migration = { version = "1", features = [
     "with-uuid",
     "with-chrono",
 ] }
-
 # 在自己的main函数中执行cli
-sea-orm-cli = { version = "1"}
+sea-orm-cli = { version = "1", features = [
+    "codegen",
+    "sqlx-mysql",
+    "sqlx-postgres",
+    "sqlx-sqlite",
+    "runtime-tokio"
+] }
+sea-orm-codegen = { version = "1.1.12" }
+sea-schema = { version = "0.16.2", features = [
+    "default"
+] }
+sqlx = { version = "0.8.6", features = [
+    "runtime-tokio",
+    "sqlite",
+    "chrono",
+    "uuid",
+    "default"
+] }
 
-#uuid = {workspace = true}
+

@@ -22,7 +22,8 @@ pub async fn start() {
       )
     })
     .with_state(conn);
-
+  // light_common::axum_util::DB.set(conn).expect("db init err");
+  // let router = app(None, Some("/api/"));
   // Start server
   let addr = "0.0.0.0:8008";
   let listener = tokio::net::TcpListener::bind(addr)

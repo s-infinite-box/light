@@ -47,7 +47,11 @@ pub fn get_sqlite_conn() -> Result<DatabaseConnection, DbErr> {
   // 创建tokio::runtime，因为此方法应该只在系统启动时调用一次，故而创建临时rt
   futures::executor::block_on(async {
     RUN_TIEM
-      .spawn(async { Database::connect(get_sqlite_db_url().expect("get db url error")).await })
+      .spawn(async {
+        let db_url = get_sqlite_db_url().expect("get db url error");
+        tracing::info!("db_url:{:?}", db_url);
+        Database::connect(db_url).await
+      })
       .await
       .expect("get db conn error")
   })

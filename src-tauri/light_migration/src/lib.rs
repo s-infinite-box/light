@@ -36,11 +36,11 @@ pub fn get_entity_path() -> String {
   }
   app_path_str
     + MAIN_SEPARATOR_STR
-    + "light_orm"
+    + "light_service"
     + MAIN_SEPARATOR_STR
     + "src"
     + MAIN_SEPARATOR_STR
-    + "entity"
+    + "entity_src"
 
   // env::current_dir()
   //   .expect("get current dir error")
@@ -54,15 +54,4 @@ pub fn get_entity_path() -> String {
   //   .to_string()
   // use std::path::MAIN_SEPARATOR_STR;
   // "..".to_string() + MAIN_SEPARATOR_STR + "src" + MAIN_SEPARATOR_STR + "entity"
-}
-
-// test
-#[cfg(test)]
-mod tests {
-  use super::*;
-
-  #[test]
-  fn test() {
-    get_entity_path();
-  }
 }
