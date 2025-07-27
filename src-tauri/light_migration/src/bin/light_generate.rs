@@ -149,9 +149,9 @@ pub async fn light_run_generate_command() -> Result<(), Box<dyn Error>> {
       // 获取方式1，参考sea_orm::Database::connect
       // let sqlite_connect_options = database_url.parse::<SqliteConnectOptions>().expect("");
       // 获取方式2
-      let options:SqliteConnectOptions = SqliteConnectOptions::from_str(database_url.as_str())?
-          .create_if_missing(true);
-      let connection:Pool<Sqlite> = SqlitePool::connect_with(options)
+      let options: SqliteConnectOptions =
+        SqliteConnectOptions::from_str(database_url.as_str())?.create_if_missing(true);
+      let connection: Pool<Sqlite> = SqlitePool::connect_with(options)
         .await
         .expect("sqlite connect error");
 
