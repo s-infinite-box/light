@@ -1,11 +1,9 @@
-use axum::routing::get;
-use axum::Router;
+use light_common::axum_util;
+use light_common::axum_util::Pagination;
 use light_macro::DeriveLightModel;
 use sea_orm::entity::prelude::*;
-use sea_orm::prelude::async_trait::async_trait;
 use sea_orm::{DatabaseBackend, DeleteResult, QueryTrait, Statement, Unchanged};
 use serde::{Deserialize, Serialize};
-use std::ops::Add;
 
 /// ## 测试Derive宏：DeriveLightModel
 /// 主要使用此test完成数据交互逻辑的开发\测试
@@ -190,7 +188,15 @@ fn test_expand_model_find() {
       println!("totel_page:{totel_page}, totel_count:{totel_count}");
       println!("{:?}", rlt);
     }
-
+    let (data, totel_page, totel_count) = tmp_model.clone().page(&db, 1, 10).await.expect("");
+    axum_util::Pagination::new(data, totel_page, totel_count);
+    let result1: Result<Pagination<serde_json::Value>, DbErr> = tmp_model
+      .clone()
+      .page(&db, 1, 10)
+      .await
+      .map(|(data, totel_page, totel_count)| {
+        axum_util::Pagination::new(data, totel_page, totel_count)
+      });
     // 查询所有
     let rr = a_model.clone().query_all(&db).await;
     if let Ok(rr1) = rr {
@@ -205,6 +211,24 @@ fn test_expand_model_find() {
     //
     println!()
   })
+}
+
+#[test]
+fn pagenation() {
+  let (db, rt) = init_test();
+  let test =
+    || -> Result<light_common::axum_util::Pagination<serde_json::Value>, sea_orm::DbErr> {
+      rt.block_on(async move {
+        let a_model = TmpModel::new_insert_model(Some("name".into()));
+        a_model
+          .clone()
+          .page(&db, 1, 10)
+          .await
+          .map(|(data, totel_page, totel_count)| {
+            axum_util::Pagination::new(data, totel_page, totel_count)
+          })
+      })
+    };
 }
 
 #[test]

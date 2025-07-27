@@ -2,8 +2,8 @@ use light_common::conf::get_sqlite_db_url;
 use light_migration::get_entity_path;
 use sea_orm_cli::DateTimeCrate;
 use sea_orm_codegen::{EntityTransformer, EntityWriterContext, OutputFile, WithPrelude, WithSerde};
-use sea_orm_migration::sea_orm;
-use sqlx::Sqlite;
+use sqlx::sqlite::SqliteConnectOptions;
+use sqlx::{ConnectOptions, Sqlite, SqlitePool};
 use std::error::Error;
 use std::{fs, io::Write, path::Path, process::Command, str::FromStr};
 use url::Url;
@@ -20,15 +20,6 @@ async fn main() {
     .init();
   let url = get_sqlite_db_url().expect("get db url error");
   tracing::info!("{}", url);
-  let database = sea_orm::Database::connect(url.clone()).await;
-  let rlt = database.unwrap().ping().await.expect("ping error");
-  let connection = sqlx_connect::<Sqlite>(
-    15,
-    30,
-    "sqlite://C:/Users/Administrator/.pphome_debug/sqlite.db?mode=rwc",
-    None,
-  )
-  .await;
 
   light_run_generate_command().await.unwrap();
 }
@@ -36,15 +27,16 @@ async fn main() {
 pub async fn light_run_generate_command() -> Result<(), Box<dyn Error>> {
   //  看源码这个配置貌似没有实际效果
   let compact_format = true;
-  //
+  //  Generate entity file of expanded format
   let expanded_format = true;
-  let frontend_format = true;
+  //  Generate entity file of frontend format
+  let frontend_format = false;
 
   let include_hidden_tables = false;
   // 表名集合 如果为空则生成所有表
   let tables = vec![];
   // 忽略哪些表
-  let ignore_tables = vec!["seaql_migrations".to_owned()];
+  let ignore_tables = vec!["seaql_migrations".to_owned(), "macro_test".to_owned()];
   let max_connections = 15;
   let acquire_timeout = 30;
   // 输出目录
@@ -65,7 +57,7 @@ pub async fn light_run_generate_command() -> Result<(), Box<dyn Error>> {
   // 实体类创建lib.rs or mod.rs
   let lib = false;
   // 拓展derives
-  let model_extra_derives = vec!["light_macro==DeriveLightModel".to_owned()];
+  let model_extra_derives = vec!["light_macro::DeriveLightModel".to_owned()];
   let enum_extra_derives = vec![];
   // 拓展attributes
   let model_extra_attributes = vec![];
@@ -73,7 +65,9 @@ pub async fn light_run_generate_command() -> Result<(), Box<dyn Error>> {
   //  GraphQL
   let seaography = false;
   //  类似拦截器 true会生成一个空实现
-  let impl_active_model_behavior = true;
+  let impl_active_model_behavior = false;
+
+  // ## 参数结束 开始处理 ##
 
   // The database should be a valid URL that can be parsed
   // protocol://username:password@host/database_name
@@ -151,11 +145,15 @@ pub async fn light_run_generate_command() -> Result<(), Box<dyn Error>> {
     }
     "sqlite" => {
       use sea_schema::sqlite::discovery::SchemaDiscovery;
-      use sqlx::Sqlite;
-
       println!("Connecting to SQLite ...");
-      let connection =
-        sqlx_connect::<Sqlite>(max_connections, acquire_timeout, url.as_str(), None).await?;
+      // let sqlite_connect_options = url.parse::<SqliteConnectOptions>().expect("");
+      // let connection = sqlite_connect_options.connect().await?;
+      let options = SqliteConnectOptions::from_str(database_url.as_str())?.create_if_missing(true);
+      let connection = SqlitePool::connect_with(options)
+        .await
+        .expect("sqlite connect error");
+      // let connection =
+      //   sqlx_connect::<Sqlite>(max_connections, acquire_timeout, url.as_str(), None).await?;
       println!("Discovering schema ...");
       let schema_discovery = SchemaDiscovery::new(connection);
       let schema = schema_discovery

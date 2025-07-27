@@ -33,12 +33,12 @@ pub fn run() {
   }));
 
   builder
-    .plugin(
-      //  单例进程
-      tauri_plugin_single_instance::init(|app, _args, _cwd| {
-        let _ = show_window(app);
-      }),
-    )
+    // .plugin(
+    //   //  单例进程
+    //   tauri_plugin_single_instance::init(|app, _args, _cwd| {
+    //     let _ = show_window(app);
+    //   }),
+    // )
     .setup(|app| {
       //  初始化菜单
       light::init_menu(app).expect("初始化菜单失败");

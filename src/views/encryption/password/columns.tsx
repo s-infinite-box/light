@@ -6,9 +6,7 @@ import { message } from "@/utils/message";
 export function buildCategory() {
   const categoryList = ref([]);
 
-  function onChange() {
-
-  }
+  function onChange() {}
 
   return {
     categoryList,
@@ -87,8 +85,10 @@ export function useColumns() {
       category.value
     )
       .then(res => {
-        pagination.total = res.total;
-        dataList.value = res.data;
+        pagination.total = res.data.total_items;
+        dataList.value = res.data.page_data;
+        console.log(res);
+        console.log(dataList.value);
       })
       .catch(err => {
         message("查询失败，稍后再试", { type: "error" });

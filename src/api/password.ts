@@ -21,25 +21,31 @@ export type PasswordModel = {
   // 删除标志，用于软删除用户或资源，1表示已删除，0表示未删除
   is_delete: number;
 };
-
 export type getResult<T> = {
-  total: number;
-  data: T[];
+  code: number;
+  data: T;
+  message: string;
+  state: string;
+};
+export type PageResult<T> = {
+  total_items: number;
+  total_pages: number;
+  page_data: T[];
 };
 
 export const getPassword = (
-  page: number,
-  per_page: number,
+  current_page: number,
+  page_count: number,
   username: string,
   category: string[]
-): Promise<getResult<PasswordModel>> => {
-  return http.request<getResult<PasswordModel>>(
+): Promise<getResult<PageResult<PasswordModel>>> => {
+  return http.request<getResult<PageResult<PasswordModel>>>(
     "get",
-    api_base_uri + "/passwd",
+    api_base_uri + "/passwd/page",
     {
       params: {
-        page,
-        per_page,
+        current_page,
+        page_count,
         username,
         category
       }
@@ -69,7 +75,7 @@ export type Dict = {
 };
 
 export const getDict = (type: string, name: string) => {
-  return http.request<getResult<Dict>>("get", api_base_uri + "/passwd", {
+  return http.request<PageResult<Dict>>("get", api_base_uri + "/passwd", {
     params: {
       type,
       name

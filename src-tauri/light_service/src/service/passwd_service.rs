@@ -148,7 +148,7 @@ mod test {
     let active_model = ActiveModel {
       username: Set(Some("test".to_owned())),
       password: Set("123456".to_owned()),
-      category: Set(Some("test".to_owned())),
+      category: Set("test".to_owned()),
       id: Set(uuid),
       // created_date: Set(chrono::Local::now().naive_local()),
       created_date: NotSet::<NaiveDateTime>,
@@ -225,7 +225,7 @@ mod test {
     let result = ActiveModel {
       username: Set(Some("json".to_owned())),
       password: Set("json123".to_owned()),
-      category: Set(Some("json".to_owned())),
+      category: Set("test".to_owned()),
       id: Set(uuid),
       created_date: Set(chrono::Local::now().naive_local()),
       created_by: Set("admin".to_string()),
@@ -264,7 +264,7 @@ mod test {
     let model = ActiveModel {
       username: Set(Some("test".to_owned())),
       password: Set("123456".to_owned()),
-      category: Set(Some("test".to_owned())),
+      category: Set("test".to_owned()),
       created_date: Set(chrono::Local::now().naive_local()),
       created_by: Set("admin".to_string()),
       updated_date: Set(chrono::Local::now().naive_local()),

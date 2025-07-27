@@ -1,8 +1,8 @@
 use crate::api::passwd_api::page_password;
-use axum::routing::get;
 use axum::Router;
+use axum::routing::get;
 use light_common::conf::get_sqlite_conn;
-use tracing::info;
+use tracing::{info, warn};
 pub mod api;
 pub mod entity;
 pub mod service;
@@ -13,18 +13,22 @@ pub async fn start() {
   info!("Starting server");
 
   // Create the router
-  let router = Router::new()
-    .route("/passwd", get(page_password))
+  let mut router = Router::new()
+    // .route("/passwd", get(page_password))
     .fallback(async |uri: axum::http::Uri| {
+      warn!("404 NOT FOUND, URI: {}", uri);
       (
         axum::http::StatusCode::NOT_FOUND,
         format!("404 NOT FOUND, URI: {}", uri),
       )
-    })
-    .with_state(conn);
-  // light_common::axum_util::DB.set(conn).expect("db init err");
-  // let router = app(None, Some("/api/"));
-  // Start server
+    });
+  // .with_state(conn);
+  router = entity::passwd::app(Some(router), Some("/api/"));
+  router = entity::dict::app(Some(router), Some("/api/"));
+  router = entity::passwd_tag::app(Some(router), Some("/api/"));
+
+  light_common::axum_util::DB.set(conn).expect("db init err");
+
   let addr = "0.0.0.0:8008";
   let listener = tokio::net::TcpListener::bind(addr)
     .await

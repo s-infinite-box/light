@@ -1,6 +1,7 @@
 use axum::response::IntoResponse;
 use once_cell::sync::OnceCell;
 use sea_orm::DatabaseConnection;
+use serde::{Deserialize, Serialize};
 use serde_json::Error;
 
 pub static DB: OnceCell<DatabaseConnection> = OnceCell::new();
@@ -83,4 +84,21 @@ where
   T: serde::de::DeserializeOwned,
 {
   serde_json::from_value(serde_json::to_value(&src)?)
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+pub struct Pagination<T> {
+  pub total_items: u64,
+  pub total_pages: u64,
+  pub page_data: Vec<T>,
+}
+
+impl<T> Pagination<T> {
+  pub fn new(page_data: Vec<T>, total_pages: u64, total_items: u64) -> Self {
+    Pagination {
+      total_items,
+      total_pages,
+      page_data,
+    }
+  }
 }

@@ -4,7 +4,6 @@ use sea_orm::prelude::async_trait::async_trait;
 use sea_orm::{DatabaseBackend, Statement};
 use serde::{Deserialize, Serialize};
 use std::convert::Into;
-use std::ops::Add;
 /// ## 测试Derive宏：DeriveLightModel 中的`axum`相关部分
 /// 在此demo中完成原始测试代码，再基于此代码完成 DeriveLightModel 宏中的逻辑
 /// ### 查看生成的代码，包括sea-orm宏生成的代码，以及light_macro生成的代码
@@ -110,6 +109,7 @@ async fn main() {
     );
 
   let url = "0.0.0.0:18989";
+
   let listener = tokio::net::TcpListener::bind(url).await.unwrap();
   tracing::info!("listen on {}", url);
   axum::serve(listener, router)

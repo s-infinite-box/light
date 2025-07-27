@@ -1,15 +1,6 @@
 use light_common::conf::get_sqlite_db_url;
 use light_migration::get_entity_path;
 use sea_orm_cli::{run_generate_command, DateTimeCrate, GenerateSubcommands};
-use sea_orm_migration::sea_orm::sqlx::{MySql, Postgres, Sqlite};
-use std::fs;
-use std::io::Write;
-use std::path::Path;
-use std::process::Command;
-use tracing_subscriber::layer::SubscriberExt;
-use tracing_subscriber::util::SubscriberInitExt;
-use tracing_subscriber::EnvFilter;
-
 /**
 # 根据数据库表生成实体类
 ## 在 **[`light_migration::build_generate_command()`]** 方法修改相关参数
@@ -69,7 +60,7 @@ async fn main() {
     //  GraphQL
     seaography: false,
     //  类似拦截器 true会生成一个空实现
-    impl_active_model_behavior: true,
+    impl_active_model_behavior: false,
   };
 
   tracing::info!("generate_subcommands:{:#?}", generate_subcommands);

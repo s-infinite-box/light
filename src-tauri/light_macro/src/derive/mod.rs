@@ -6,9 +6,9 @@ use heck::ToUpperCamelCase;
 use light_common::constants::EXPAND_MODEL_NAME;
 use proc_macro2::{Ident, TokenStream};
 use quote::{format_ident, quote, quote_spanned};
+use syn::PathArguments::AngleBracketed;
 use syn::punctuated::{IntoIter, Punctuated};
 use syn::token::Comma;
-use syn::PathArguments::AngleBracketed;
 use syn::{
   Data, DataStruct, Expr, Field, Fields, GenericArgument, LitStr, Meta, PathSegment, Type, TypePath,
 };
@@ -52,7 +52,7 @@ pub fn expand_light_model(ident: Ident, data: Data) -> syn::Result<TokenStream> 
 fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
   quote!(
     #input
-
+    use std::ops::Add;
     use sea_orm::IntoActiveModel;
 
     impl axum::response::IntoResponse for Model {
@@ -129,6 +129,7 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
       }
       light_common::axum_util::CommonResponse::from_result(Entity::update(active_model).exec(db).await)
     }
+
     pub async fn delete_by_id<'a>(
       axum::extract::Path(id): axum::extract::Path<Uuid>,
     ) -> light_common::axum_util::CommonResponse<'a, u64> {
@@ -164,7 +165,7 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
 
     pub async fn page<'a>(
       axum::extract::Query(params): axum::extract::Query<std::collections::HashMap<String, String>>,
-    ) -> light_common::axum_util::CommonResponse<'a, (Vec<Value>, u64, u64)> {
+    ) -> light_common::axum_util::CommonResponse<'a, light_common::axum_util::Pagination<serde_json::Value>> {
       tracing::debug!("params: {:?}", params);
       let mut current_page = 1u64;
       if let Some(current_page_str) = params.get("current_page") {
@@ -180,7 +181,11 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
         tracing::warn!("parse params err, build def; err: {}", e);
         #expand_model_name::default()
       });
-      light_common::axum_util::CommonResponse::from_result(tmp.page(db, current_page, page_count).await)
+      light_common::axum_util::CommonResponse::from_result(
+        tmp.page(db, current_page, page_count).await.map(|(data, totel_page, totel_count)| {
+          light_common::axum_util::Pagination::new(data, totel_page, totel_count)
+        })
+      )
     }
 
     pub async fn query<'a>(
@@ -560,7 +565,7 @@ fn common_proc(input: TokenStream) -> TokenStream {
   quote!(
     #input
     #[automatically_derived]
-    #[async_trait]
+    #[sea_orm::prelude::async_trait::async_trait]
     impl sea_orm::entity::prelude::ActiveModelBehavior for ActiveModel {
       fn new() -> Self {
         <Self as ActiveModelTrait>::default()
