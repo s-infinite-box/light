@@ -3,7 +3,7 @@ use light_migration::get_entity_path;
 use sea_orm_cli::DateTimeCrate;
 use sea_orm_codegen::{EntityTransformer, EntityWriterContext, OutputFile, WithPrelude, WithSerde};
 use sqlx::sqlite::SqliteConnectOptions;
-use sqlx::{ConnectOptions, Sqlite, SqlitePool};
+use sqlx::{Pool, Sqlite, SqlitePool};
 use std::error::Error;
 use std::{fs, io::Write, path::Path, process::Command, str::FromStr};
 use url::Url;
@@ -18,9 +18,6 @@ async fn main() {
     .with_max_level(tracing::Level::TRACE)
     .with_test_writer()
     .init();
-  let url = get_sqlite_db_url().expect("get db url error");
-  tracing::info!("{}", url);
-
   light_run_generate_command().await.unwrap();
 }
 
@@ -146,14 +143,18 @@ pub async fn light_run_generate_command() -> Result<(), Box<dyn Error>> {
     "sqlite" => {
       use sea_schema::sqlite::discovery::SchemaDiscovery;
       println!("Connecting to SQLite ...");
-      // let sqlite_connect_options = url.parse::<SqliteConnectOptions>().expect("");
-      // let connection = sqlite_connect_options.connect().await?;
-      let options = SqliteConnectOptions::from_str(database_url.as_str())?.create_if_missing(true);
-      let connection = SqlitePool::connect_with(options)
-        .await
-        .expect("sqlite connect error");
+      // 原始处理，windows下sqlite连接报错
       // let connection =
       //   sqlx_connect::<Sqlite>(max_connections, acquire_timeout, url.as_str(), None).await?;
+      // 获取方式1，参考sea_orm::Database::connect
+      // let sqlite_connect_options = database_url.parse::<SqliteConnectOptions>().expect("");
+      // 获取方式2
+      let options:SqliteConnectOptions = SqliteConnectOptions::from_str(database_url.as_str())?
+          .create_if_missing(true);
+      let connection:Pool<Sqlite> = SqlitePool::connect_with(options)
+        .await
+        .expect("sqlite connect error");
+
       println!("Discovering schema ...");
       let schema_discovery = SchemaDiscovery::new(connection);
       let schema = schema_discovery
