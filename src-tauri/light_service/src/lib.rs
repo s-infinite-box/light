@@ -1,6 +1,4 @@
-use crate::api::passwd_api::page_password;
 use axum::Router;
-use axum::routing::get;
 use light_common::conf::get_sqlite_conn;
 use tracing::{info, warn};
 pub mod api;

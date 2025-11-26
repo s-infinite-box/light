@@ -15,7 +15,7 @@ pub const CONFIG_DIR: &str = ".pphome_debug";
 #[cfg(debug_assertions)]
 pub const SQLITE_DB_URL_PREFIX: &str = "sqlite://";
 
-pub const EXPAND_MODEL_NAME: &str = "TmpModel";
+pub const EXPAND_MODEL_NAME: &str = "LightModel";
 
 pub static RUN_TIEM: Lazy<Runtime> = Lazy::new(|| {
   // tokio::runtime::Builder::new_current_thread()

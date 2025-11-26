@@ -2,6 +2,7 @@ use cmds::*;
 use core::light;
 use tauri::{AppHandle, Manager};
 use tracing::debug;
+use tracing_subscriber::fmt::time::OffsetTime;
 
 pub mod cmds;
 pub mod core;
@@ -22,6 +23,7 @@ pub fn run() {
   tracing_subscriber::fmt()
     .with_max_level(level)
     .with_test_writer()
+    .with_timer(OffsetTime::local_rfc_3339().expect("could not get local offset!"))
     .init();
 
   //  任何panic后，退出程序
@@ -58,7 +60,7 @@ pub fn run() {
     .expect("error while running tauri application");
 }
 
-fn show_window(app: &AppHandle) {
+fn _show_window(app: &AppHandle) {
   let windows = app.webview_windows();
   windows
     .values()

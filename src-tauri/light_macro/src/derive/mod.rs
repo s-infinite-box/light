@@ -50,17 +50,28 @@ pub fn expand_light_model(ident: Ident, data: Data) -> syn::Result<TokenStream> 
 }
 
 fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
+
   quote!(
     #input
     use std::ops::Add;
     use sea_orm::IntoActiveModel;
 
+    #[automatically_derived]
     impl axum::response::IntoResponse for Model {
       fn into_response(self) -> axum::response::Response {
           serde_json::to_string(&self).unwrap().into_response()
       }
     }
 
+    /// ### expand model common api:
+    ///     {url_prefix}{mode_name}/create_form      post
+    ///     {url_prefix}{mode_name}/create           post
+    ///     {url_prefix}{mode_name}/query            get
+    ///     {url_prefix}{mode_name}/page             get
+    ///     {url_prefix}{mode_name}/delete           delete
+    ///     {url_prefix}{mode_name}/delete_by_id{id} delete
+    ///     {url_prefix}{mode_name}/update_by_id{id} patch
+    #[automatically_derived]
     pub fn app<T>(input: Option<axum::Router<T>>, url_prefix: Option<&str>) -> axum::Router<T>
     where
       T: Clone + Send + Sync + 'static,
@@ -130,6 +141,7 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
       light_common::axum_util::CommonResponse::from_result(Entity::update(active_model).exec(db).await)
     }
 
+    #[automatically_derived]
     pub async fn delete_by_id<'a>(
       axum::extract::Path(id): axum::extract::Path<Uuid>,
     ) -> light_common::axum_util::CommonResponse<'a, u64> {
@@ -143,6 +155,7 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
       )
     }
 
+    #[automatically_derived]
     pub async fn delete<'a>(
       param: axum::extract::Json<#expand_model_name>,
     ) -> light_common::axum_util::CommonResponse<'a, u64> {
@@ -163,6 +176,7 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
       )
     }
 
+    #[automatically_derived]
     pub async fn page<'a>(
       axum::extract::Query(params): axum::extract::Query<std::collections::HashMap<String, String>>,
     ) -> light_common::axum_util::CommonResponse<'a, light_common::axum_util::Pagination<serde_json::Value>> {
@@ -188,6 +202,7 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
       )
     }
 
+    #[automatically_derived]
     pub async fn query<'a>(
       axum::extract::Query(params): axum::extract::Query<#expand_model_name>,
     ) -> light_common::axum_util::CommonResponse<'a, Vec<Model>> {
@@ -196,6 +211,7 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
       light_common::axum_util::CommonResponse::from_result(params.query(db).await)
     }
 
+    #[automatically_derived]
     pub async fn create<'a>(
       json: axum::extract::Json<#expand_model_name>,
     ) -> light_common::axum_util::CommonResponse<'a, Model> {
@@ -204,6 +220,7 @@ fn axum_expand(input: TokenStream, expand_model_name: Ident) -> TokenStream {
       light_common::axum_util::CommonResponse::from_result(json.0.insert(db).await)
     }
 
+    #[automatically_derived]
     pub async fn create_form<'a>(
       form: axum::extract::Form<#expand_model_name>,
     ) -> light_common::axum_util::CommonResponse<'a, Model> {

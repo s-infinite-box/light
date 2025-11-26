@@ -98,7 +98,7 @@ impl TestStc {
 #[test]
 fn test_expand_model_save() {
   let (db, rt) = init_test();
-  let tmp_model = TmpModel::new();
+  let tmp_model = LightModel::new();
   rt.block_on(async {
     let active_model = tmp_model.save(&db).await.expect("save failed");
     if let ActiveModel {
@@ -110,7 +110,7 @@ fn test_expand_model_save() {
     } = active_model
     {
       let new_name = "new_update_model---".to_string();
-      let model = TmpModel::new_update_model(
+      let model = LightModel::new_update_model(
         Some(new_name.clone()),
         id,
         created_date,
@@ -128,16 +128,16 @@ fn test_expand_model_save() {
 #[test]
 fn test_expand_model_del() {
   let (db, rt) = init_test();
-  let tmp_model = TmpModel::new();
+  let tmp_model = LightModel::new();
   rt.block_on(async {
     let active_model = tmp_model.save(&db).await.expect("save failed");
     if let ActiveModel {
       id: Unchanged(id), ..
     } = active_model
     {
-      let delete_rlt: DeleteResult = TmpModel {
+      let delete_rlt: DeleteResult = LightModel {
         id: Some(id),
-        ..TmpModel::default()
+        ..LightModel::default()
       }
       .delete(&db)
       .await
@@ -150,7 +150,7 @@ fn test_expand_model_del() {
 #[test]
 fn test_expand_model_build_query() {
   let (db, rt) = init_test();
-  let mut a_model = TmpModel::new_insert_model(Some("ame".into()));
+  let mut a_model = LightModel::new_insert_model(Some("ame".into()));
   a_model.created_by = Some("HT-WIN1".into());
   // a_model.created_date = Some(chrono::Local::now().naive_local());
   let select = a_model.clone().build_find_sts();
@@ -167,7 +167,7 @@ fn test_expand_model_build_query() {
 #[test]
 fn test_expand_model_find() {
   let (db, rt) = init_test();
-  let a_model = TmpModel::new_insert_model(Some("name".into()));
+  let a_model = LightModel::new_insert_model(Some("name".into()));
 
   // 先存一条
   let res = rt.block_on(async {
@@ -219,7 +219,7 @@ fn pagenation() {
   let test =
     || -> Result<light_common::axum_util::Pagination<serde_json::Value>, sea_orm::DbErr> {
       rt.block_on(async move {
-        let a_model = TmpModel::new_insert_model(Some("name".into()));
+        let a_model = LightModel::new_insert_model(Some("name".into()));
         a_model
           .clone()
           .page(&db, 1, 10)
@@ -234,8 +234,8 @@ fn pagenation() {
 #[test]
 fn test_expand_model_into_insert() {
   let (db, rt) = init_test();
-  TmpModel::new();
-  let insert_model = TmpModel::new_insert_model(Some("name".into()));
+  LightModel::new();
+  let insert_model = LightModel::new_insert_model(Some("name".into()));
   let a_model = insert_model.into_active_model();
   let res = rt.block_on(async { a_model.clone().insert(&db).await.expect("insert failed") });
   // 验证自动注入字段
@@ -248,7 +248,7 @@ fn test_expand_model_into_save() {
   let (db, rt) = init_test();
   // save入表
   let model = rt.block_on(async {
-    let tmp_model = TmpModel::new_insert_model(None);
+    let tmp_model = LightModel::new_insert_model(None);
     tmp_model
       .into_active_model()
       .save(&db)
@@ -267,7 +267,7 @@ fn test_expand_model_into_save() {
       ..
     } = model
     {
-      let model = TmpModel::new_update_model(
+      let model = LightModel::new_update_model(
         Some("new_update_model".into()),
         id,
         created_date,
@@ -290,7 +290,7 @@ fn test_expand_model_into_delete() {
   let (db, rt) = init_test();
   // save入表
   rt.block_on(async {
-    let mut tmp_model = TmpModel::new_insert_model(None);
+    let mut tmp_model = LightModel::new_insert_model(None);
     let model = tmp_model
       .clone()
       .into_active_model()
@@ -335,7 +335,7 @@ create table  IF NOT EXISTS macro_test(
 
 #[test]
 fn test() {
-  let insert_model = TmpModel::new_insert_model(Some("name".into()));
+  let insert_model = LightModel::new_insert_model(Some("name".into()));
   let mut clone = insert_model.clone();
   clone.id = Some(Uuid::new_v4());
   println!("{:?}", clone);

@@ -42,7 +42,7 @@ aes-gcm = { version = "0", features = ["std"] } # aes 加密
 base64 = "0.22"
 
 # log
-tracing-subscriber = "0.3"
+tracing-subscriber = { version = "0.3", features = ["local-time"] }
 tracing = "0.1"
 
 # async

@@ -44,8 +44,8 @@ export const getPassword = (
     api_base_uri + "/passwd/page",
     {
       params: {
-        current_page,
-        page_count,
+        page: current_page,
+        per_page: page_count,
         username,
         category
       }
