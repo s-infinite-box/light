@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import { useColumns } from "./columns";
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { addDialog } from "@/components/ReDialog";
 import create from "./create.vue";
 import { message } from "@/utils/message";
+import { 
+  getDict, 
+  createPassword, 
+  updatePassword, 
+  createPasswordTags, 
+  updatePasswordTags, 
+  getPasswordTags,
+  type DictModel 
+} from "@/api/password";
+import { Search, Plus, Setting } from "@element-plus/icons-vue";
 
 const {
   loading,
@@ -19,42 +29,130 @@ const {
   category,
   onChange,
   onSizeChange,
-  onCurrentChange
+  onCurrentChange,
+  onEdit,
+  onDelete
 } = useColumns();
 
-const dialogFormVisible = ref(false);
+// 设置编辑回调
+onEdit.value = editPasswd;
 
-// 结合Form表单（第一种方式，弹框关闭立刻恢复初始值）通过 props 属性接收子组件的 prop 并赋值
+const dialogFormVisible = ref(false);
+const categoryOptions = ref<DictModel[]>([]);
+
+// 获取分类选项
+const loadCategories = async () => {
+  try {
+    const res = await getDict("category");
+    categoryOptions.value = res.data || [];
+  } catch (err) {
+    console.error("加载分类失败:", err);
+  }
+};
+
+// 新增密码
 function createPasswd() {
   addDialog({
-    width: "35%",
-    // size: "30%",
-    title: "结合Form表单（第一种方式）",
-    //  内容指向子组件
+    width: "40%",
+    title: "新增密码",
     contentRenderer: () => create,
     props: {
-      // 赋默认值
-      formInline: {
-        user: "pp",
-        region: "浙江"
-      }
+      formData: {
+        username: "",
+        password: "",
+        category: "",
+        tags: []
+      },
+      isEdit: false
     },
-    closeCallBack: ({ options, args }) => {
-      // options.props 是响应式的
-      const text = `姓名：${options.props.formInline.user} 城市：${options.props.formInline.region}`;
-      if (args?.command === "cancel") {
-        // 您点击了取消按钮
-        message(`您点击了取消按钮，当前表单数据为 ${text}`);
-      } else if (args?.command === "sure") {
-        message(`您点击了确定按钮，当前表单数据为 ${text}`);
-      } else {
-        message(
-          `您点击了右上角关闭按钮或空白页或按下了esc键，当前表单数据为 ${text}`
-        );
+    beforeSure: async (done, { options }) => {
+      const formRef = options.contentRef?.value?.formRef;
+      if (!formRef) return;
+      
+      try {
+        await formRef.validate();
+        const formData = options.props.formData;
+        
+        // 创建密码
+        const passwordRes = await createPassword({
+          username: formData.username,
+          password: formData.password,
+          category: formData.category
+        });
+        
+        // 如果有标签，创建标签关联
+        if (formData.tags && formData.tags.length > 0) {
+          await createPasswordTags(passwordRes.data.id, formData.tags);
+        }
+        
+        message("密码创建成功", { type: "success" });
+        done(); // 关闭对话框
+        onChange(); // 刷新列表
+      } catch (err) {
+        console.error("创建失败:", err);
+        message("创建失败，请重试", { type: "error" });
       }
     }
   });
 }
+
+// 编辑密码
+async function editPasswd(row: any) {
+  try {
+    // 获取密码的关联标签
+    const passwordTags = await getPasswordTags(row.id);
+    const tagIds = passwordTags.map(tag => tag.id);
+    
+    addDialog({
+      width: "40%",
+      title: "编辑密码",
+      contentRenderer: () => create,
+      props: {
+        formData: {
+          id: row.id,
+          username: row.username,
+          password: row.password,
+          category: row.category,
+          tags: tagIds
+        },
+        isEdit: true
+      },
+      beforeSure: async (done, { options }) => {
+        const formRef = options.contentRef?.value?.formRef;
+        if (!formRef) return;
+        
+        try {
+          await formRef.validate();
+          const formData = options.props.formData;
+          
+          // 更新密码基本信息
+          await updatePassword(formData.id, {
+            username: formData.username,
+            password: formData.password,
+            category: formData.category
+          });
+          
+          // 更新标签关联
+          await updatePasswordTags(formData.id, formData.tags || []);
+          
+          message("密码更新成功", { type: "success" });
+          done(); // 关闭对话框
+          onChange(); // 刷新列表
+        } catch (err) {
+          console.error("更新失败:", err);
+          message("更新失败，请重试", { type: "error" });
+        }
+      }
+    });
+  } catch (err) {
+    console.error("加载密码标签失败:", err);
+    message("加载密码信息失败", { type: "error" });
+  }
+}
+
+onMounted(() => {
+  loadCategories();
+});
 </script>
 
 <template>
@@ -66,52 +164,45 @@ function createPasswd() {
         v-model="username"
         clearable
         class="inline-input w-50"
-        placeholder="请输入账号"
+        placeholder="请输入用户名"
         @change="onChange"
       />
       分类
       <el-select
         v-model="category"
-        multiple
+        clearable
         filterable
-        remote
-        reserve-keyword
-        placeholder="Please enter a keyword"
-        :remote-method="
-          () => {
-            console.log('remote');
-          }
-        "
-        :loading="loading"
+        placeholder="请选择分类"
         style="width: 240px"
+        @change="onChange"
       >
         <el-option
-          v-for="item in [
-            ref('init_test_category'),
-            ref('init_test_category1'),
-            ref('init_test_category2')
-          ]"
-          :key="item.value"
-          :value="item.value"
+          v-for="item in categoryOptions"
+          :key="item.id"
+          :label="item.name"
+          :value="item.id"
         />
       </el-select>
-      <el-button @click="onChange">
+      <el-button type="primary" @click="onChange">
         <el-icon>
           <Search />
         </el-icon>
+        搜索
       </el-button>
     </el-space>
     <!--弹窗 新增密码、表格设置 -->
     <el-space class="float-right" wrap>
-      <el-button @click="createPasswd">
+      <el-button type="primary" @click="createPasswd">
         <el-icon>
           <Plus />
         </el-icon>
+        新增密码
       </el-button>
       <el-button plain @click="dialogFormVisible = true">
         <el-icon>
           <Setting />
         </el-icon>
+        表格设置
       </el-button>
     </el-space>
     <!--表格设置组件  -->

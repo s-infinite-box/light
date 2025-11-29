@@ -1,0 +1,389 @@
+/* 响应式设计样式 */
+
+/* 响应式断点定义 */
+$mobile: 768px;
+$tablet: 1024px;
+$desktop: 1200px;
+
+/* 移动端优化 */
+@media (max-width: #{$mobile - 1px}) {
+  /* 密码管理页面移动端优化 */
+  .password-management {
+    .search-controls {
+      flex-direction: column;
+      gap: 12px;
+      
+      .el-space {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      
+      .el-input {
+        min-width: 200px;
+      }
+      
+      .el-select {
+        min-width: 200px;
+      }
+    }
+    
+    .action-buttons {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      flex-direction: column;
+      gap: 8px;
+      
+      .el-button {
+        border-radius: 50%;
+        width: 56px;
+        height: 56px;
+        padding: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        
+        .el-icon {
+          font-size: 20px;
+        }
+        
+        span:not(.el-icon) {
+          display: none;
+        }
+      }
+    }
+    
+    /* 表格移动端优化 */
+    .pure-table {
+      .el-table {
+        font-size: 14px;
+        
+        .el-table__header {
+          .el-table__cell {
+            padding: 8px 4px;
+            font-size: 12px;
+          }
+        }
+        
+        .el-table__body {
+          .el-table__cell {
+            padding: 12px 4px;
+          }
+        }
+        
+        /* 隐藏不重要的列 */
+        .el-table__column--selection {
+          display: none;
+        }
+        
+        /* 密码列优化 */
+        .password-cell {
+          .password-actions {
+            flex-direction: column;
+            gap: 4px;
+            
+            .el-button {
+              min-width: 32px;
+              height: 32px;
+              padding: 0;
+            }
+          }
+        }
+        
+        /* 操作列优化 */
+        .action-cell {
+          .el-button {
+            min-width: 36px;
+            height: 36px;
+            padding: 0;
+            margin: 2px;
+          }
+        }
+      }
+    }
+    
+    /* 分页移动端优化 */
+    .el-pagination {
+      justify-content: center;
+      flex-wrap: wrap;
+      
+      .el-pagination__sizes {
+        order: 3;
+        margin: 8px 0 0 0;
+      }
+      
+      .el-pagination__total {
+        order: 1;
+        margin-right: auto;
+      }
+      
+      .el-pager {
+        order: 2;
+      }
+      
+      .btn-next,
+      .btn-prev {
+        order: 2;
+      }
+      
+      .el-pagination__jump {
+        order: 4;
+        margin: 8px 0 0 0;
+      }
+    }
+  }
+  
+  /* 表单对话框移动端优化 */
+  .el-dialog {
+    width: 95% !important;
+    margin: 5vh auto !important;
+    max-height: 90vh;
+    
+    .el-dialog__header {
+      padding: 16px 20px 8px;
+    }
+    
+    .el-dialog__body {
+      padding: 8px 20px;
+      max-height: calc(90vh - 120px);
+      overflow-y: auto;
+    }
+    
+    .el-dialog__footer {
+      padding: 8px 20px 16px;
+    }
+    
+    .el-form {
+      .el-form-item {
+        margin-bottom: 16px;
+        
+        .el-form-item__label {
+          font-size: 14px;
+          line-height: 32px;
+        }
+        
+        .el-form-item__content {
+          .el-input,
+          .el-select,
+          .el-textarea {
+            font-size: 16px; /* 防止iOS缩放 */
+          }
+        }
+      }
+    }
+  }
+  
+  /* 标签选择器移动端优化 */
+  .tag-selector {
+    .el-select {
+      .el-select__tags {
+        max-height: 80px;
+        overflow-y: auto;
+      }
+    }
+    
+    .selected-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 8px;
+      
+      .el-tag {
+        font-size: 12px;
+        height: 24px;
+        line-height: 22px;
+      }
+    }
+  }
+}
+
+/* 平板端优化 */
+@media (min-width: #{$mobile}) and (max-width: #{$tablet - 1px}) {
+  .password-management {
+    .search-controls {
+      .el-space {
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+    }
+    
+    .action-buttons {
+      .el-button {
+        padding: 8px 16px;
+        
+        .el-icon {
+          margin-right: 4px;
+        }
+      }
+    }
+    
+    .pure-table {
+      .el-table {
+        /* 适中的字体大小 */
+        font-size: 14px;
+        
+        .el-table__header {
+          .el-table__cell {
+            padding: 10px 8px;
+          }
+        }
+        
+        .el-table__body {
+          .el-table__cell {
+            padding: 14px 8px;
+          }
+        }
+      }
+    }
+  }
+  
+  .el-dialog {
+    width: 80% !important;
+    max-width: 600px;
+  }
+}
+
+/* 桌面端优化 */
+@media (min-width: #{$tablet}) {
+  .password-management {
+    .search-controls {
+      margin-bottom: 16px;
+    }
+    
+    .action-buttons {
+      margin-bottom: 16px;
+    }
+    
+    .pure-table {
+      .el-table {
+        font-size: 14px;
+      }
+    }
+  }
+}
+
+/* 通用响应式工具类 */
+.mobile-only {
+  @media (min-width: #{$mobile}) {
+    display: none !important;
+  }
+}
+
+.tablet-up {
+  @media (max-width: #{$mobile - 1px}) {
+    display: none !important;
+  }
+}
+
+.desktop-only {
+  @media (max-width: #{$tablet - 1px}) {
+    display: none !important;
+  }
+}
+
+/* 响应式间距 */
+.responsive-spacing {
+  @media (max-width: #{$mobile - 1px}) {
+    padding: 12px;
+    margin: 8px 0;
+  }
+  
+  @media (min-width: #{$mobile}) and (max-width: #{$tablet - 1px}) {
+    padding: 16px;
+    margin: 12px 0;
+  }
+  
+  @media (min-width: #{$tablet}) {
+    padding: 20px;
+    margin: 16px 0;
+  }
+}
+
+/* 响应式表格 */
+.responsive-table {
+  @media (max-width: #{$mobile - 1px}) {
+    .el-table {
+      .el-table__header-wrapper {
+        display: none;
+      }
+      
+      .el-table__body-wrapper {
+        .el-table__row {
+          display: block;
+          border: 1px solid var(--el-border-color-light);
+          border-radius: 8px;
+          margin-bottom: 12px;
+          padding: 12px;
+          background: var(--el-bg-color);
+          
+          .el-table__cell {
+            display: block;
+            border: none;
+            padding: 4px 0;
+            
+            &:before {
+              content: attr(data-label) ": ";
+              font-weight: bold;
+              color: var(--el-text-color-regular);
+              display: inline-block;
+              min-width: 80px;
+            }
+            
+            &.el-table__cell--selection {
+              display: none;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+/* 浮动操作按钮 */
+.floating-action-button {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  
+  @media (max-width: #{$mobile - 1px}) {
+    bottom: 20px;
+    right: 20px;
+  }
+  
+  .fab-main {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    .el-icon {
+      font-size: 24px;
+    }
+  }
+  
+  .fab-menu {
+    position: absolute;
+    bottom: 70px;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    
+    .fab-item {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      
+      .el-icon {
+        font-size: 20px;
+      }
+    }
+  }
+}
