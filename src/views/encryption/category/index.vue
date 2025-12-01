@@ -115,40 +115,44 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
+  <div class="password-management responsive-spacing">
     <!-- 条件查询 -->
-    <el-space wrap>
-      分类名称
-      <el-input
-        v-model="searchName"
-        clearable
-        class="inline-input w-50"
-        placeholder="请输入分类名称"
-        @change="onChange"
-      />
-      <el-button type="primary" @click="onChange">
-        <el-icon>
-          <Search />
-        </el-icon>
-        搜索
-      </el-button>
-    </el-space>
+    <div class="search-controls">
+      <el-space wrap>
+        <span class="tablet-up">分类名称</span>
+        <el-input
+          v-model="searchName"
+          clearable
+          class="inline-input"
+          placeholder="请输入分类名称"
+          @change="onChange"
+        />
+        <el-button type="primary" @click="onChange">
+          <el-icon>
+            <Search />
+          </el-icon>
+          <span class="tablet-up">搜索</span>
+        </el-button>
+      </el-space>
+    </div>
     
     <!-- 操作按钮 -->
-    <el-space class="float-right" wrap>
-      <el-button type="primary" @click="createCategory">
-        <el-icon>
-          <Plus />
-        </el-icon>
-        新增分类
-      </el-button>
-      <el-button plain @click="dialogFormVisible = true">
-        <el-icon>
-          <Setting />
-        </el-icon>
-        表格设置
-      </el-button>
-    </el-space>
+    <div class="action-buttons">
+      <el-space wrap>
+        <el-button type="primary" @click="createCategory">
+          <el-icon>
+            <Plus />
+          </el-icon>
+          <span>新增分类</span>
+        </el-button>
+        <el-button plain @click="dialogFormVisible = true" class="desktop-only">
+          <el-icon>
+            <Setting />
+          </el-icon>
+          <span>表格设置</span>
+        </el-button>
+      </el-space>
+    </div>
     
     <!-- 表格设置对话框 -->
     <el-dialog v-model="dialogFormVisible" title="表格设置" :modal="false">
@@ -188,25 +192,27 @@ onMounted(() => {
     </el-dialog>
     
     <!-- 数据表格 -->
-    <pure-table
-      border
-      row-key="id"
-      alignWhole="center"
-      showOverflowTooltip
-      :size="tableSize"
-      :loading="loading"
-      :loading-config="loadingConfig"
-      :height="tableSize === 'small' ? 352 : 440"
-      :data="
-        dataList.slice(
-          (pagination.currentPage - 1) * pagination.pageSize,
-          pagination.currentPage * pagination.pageSize
-        )
-      "
-      :columns="columns"
-      :pagination="pagination"
-      @page-size-change="onSizeChange"
-      @page-current-change="onCurrentChange"
-    />
+    <div class="pure-table">
+      <pure-table
+        border
+        row-key="id"
+        alignWhole="center"
+        showOverflowTooltip
+        :size="tableSize"
+        :loading="loading"
+        :loading-config="loadingConfig"
+        :height="tableSize === 'small' ? 352 : 440"
+        :data="
+          dataList.slice(
+            (pagination.currentPage - 1) * pagination.pageSize,
+            pagination.currentPage * pagination.pageSize
+          )
+        "
+        :columns="columns"
+        :pagination="pagination"
+        @page-size-change="onSizeChange"
+        @page-current-change="onCurrentChange"
+      />
+    </div>
   </div>
 </template>

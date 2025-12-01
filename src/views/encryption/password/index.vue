@@ -156,55 +156,60 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
+  <div class="password-management responsive-spacing">
     <!-- 条件查询 -->
-    <el-space wrap>
-      用户名
-      <el-input
-        v-model="username"
-        clearable
-        class="inline-input w-50"
-        placeholder="请输入用户名"
-        @change="onChange"
-      />
-      分类
-      <el-select
-        v-model="category"
-        clearable
-        filterable
-        placeholder="请选择分类"
-        style="width: 240px"
-        @change="onChange"
-      >
-        <el-option
-          v-for="item in categoryOptions"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id"
+    <div class="search-controls">
+      <el-space wrap>
+        <span class="tablet-up">用户名</span>
+        <el-input
+          v-model="username"
+          clearable
+          class="inline-input"
+          placeholder="请输入用户名"
+          @change="onChange"
         />
-      </el-select>
-      <el-button type="primary" @click="onChange">
-        <el-icon>
-          <Search />
-        </el-icon>
-        搜索
-      </el-button>
-    </el-space>
-    <!--弹窗 新增密码、表格设置 -->
-    <el-space class="float-right" wrap>
-      <el-button type="primary" @click="createPasswd">
-        <el-icon>
-          <Plus />
-        </el-icon>
-        新增密码
-      </el-button>
-      <el-button plain @click="dialogFormVisible = true">
-        <el-icon>
-          <Setting />
-        </el-icon>
-        表格设置
-      </el-button>
-    </el-space>
+        <span class="tablet-up">分类</span>
+        <el-select
+          v-model="category"
+          clearable
+          filterable
+          placeholder="请选择分类"
+          style="width: 240px"
+          @change="onChange"
+        >
+          <el-option
+            v-for="item in categoryOptions"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
+        </el-select>
+        <el-button type="primary" @click="onChange">
+          <el-icon>
+            <Search />
+          </el-icon>
+          <span class="tablet-up">搜索</span>
+        </el-button>
+      </el-space>
+    </div>
+    
+    <!-- 操作按钮 -->
+    <div class="action-buttons">
+      <el-space wrap>
+        <el-button type="primary" @click="createPasswd">
+          <el-icon>
+            <Plus />
+          </el-icon>
+          <span>新增密码</span>
+        </el-button>
+        <el-button plain @click="dialogFormVisible = true" class="desktop-only">
+          <el-icon>
+            <Setting />
+          </el-icon>
+          <span>表格设置</span>
+        </el-button>
+      </el-space>
+    </div>
     <!--表格设置组件  -->
     <el-dialog v-model="dialogFormVisible" title="表格设置" :modal="false">
       <el-space wrap>
@@ -257,25 +262,28 @@ onMounted(() => {
         </div>
       </template>
     </el-dialog>
-    <pure-table
-      border
-      row-key="id"
-      alignWhole="center"
-      showOverflowTooltip
-      :size="tableSize"
-      :loading="loading"
-      :loading-config="loadingConfig"
-      :height="tableSize === 'small' ? 352 : 440"
-      :data="
-        dataList.slice(
-          (pagination.currentPage - 1) * pagination.pageSize,
-          pagination.currentPage * pagination.pageSize
-        )
-      "
-      :columns="columns"
-      :pagination="pagination"
-      @page-size-change="onSizeChange"
-      @page-current-change="onCurrentChange"
-    />
+    <!-- 数据表格 -->
+    <div class="pure-table">
+      <pure-table
+        border
+        row-key="id"
+        alignWhole="center"
+        showOverflowTooltip
+        :size="tableSize"
+        :loading="loading"
+        :loading-config="loadingConfig"
+        :height="tableSize === 'small' ? 352 : 440"
+        :data="
+          dataList.slice(
+            (pagination.currentPage - 1) * pagination.pageSize,
+            pagination.currentPage * pagination.pageSize
+          )
+        "
+        :columns="columns"
+        :pagination="pagination"
+        @page-size-change="onSizeChange"
+        @page-current-change="onCurrentChange"
+      />
+    </div>
   </div>
 </template>
